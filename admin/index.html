@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7ECE3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1410" media="(prefers-color-scheme: dark)">
+<title>봄결 헤어샵 고객 관리 (CRM)</title>
+<style>
+/*
+  봄결 헤어샵 고객 관리(CRM) — 사장님·디자이너용 실무형 관리 화면
+  회원용 멤버십 앱과 같은 재료: 따뜻한 이보리 바탕(#F7ECE3), 로즈(#9A5238), 에스프레소(#35231C).
+  다크 모드는 같은 재질에 불을 낮춘 호박빛 어둠(#1C1410).
+  글자: 제목·고객 이름 Hahmlet, 읽는 글 Pretendard, 숫자·날짜·회원번호 JetBrains Mono.
+*/
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; padding: 0; }
+
+:root {
+  --ground: #F7ECE3;
+  --surface: #FFF9F4;
+  --surface-2: #F3E4D8;
+  --text: #35231C;
+  --quiet: #6A5348;
+  --faint: #6F5B4F;
+  --line: #E8D5C6;
+  --slot-line: #A88A74;
+
+  --key: #9A5238;
+  --key-deep: #844329;
+  --on-key: #FFF6EE;
+  --rose-wash: #F6E0D2;
+
+  --sage: #5F7D68;
+  --sage-deep: #46614F;
+  --sage-soft: #DDE8DC;
+
+  --amber: #855612;
+  --amber-soft: #F6E7CC;
+
+  --danger: #A93524;
+  --danger-fill: #B3402F;
+  --on-danger: #FFF6EE;
+  --danger-soft: #FBE3DC;
+
+  --coupon-bg: #FDF1E7;
+  --toast-bg: #3A2318;
+  --toast-ink: #FFF3E8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1C1410;
+    --surface: #2A1F19;
+    --surface-2: #38291F;
+    --text: #F7EAE0;
+    --quiet: #C8B3A4;
+    --faint: #B39E8E;
+    --line: #44332A;
+    --slot-line: #8A6F5C;
+
+    --key: #E3A785;
+    --key-deep: #F2BFA2;
+    --on-key: #2A1710;
+    --rose-wash: #3E2A20;
+
+    --sage: #9DBFA6;
+    --sage-deep: #B7D4BE;
+    --sage-soft: #2F3D33;
+
+    --amber: #F3C27A;
+    --amber-soft: #443418;
+
+    --danger: #FF9A88;
+    --danger-fill: #FF9A88;
+    --on-danger: #2A1710;
+    --danger-soft: #43231E;
+
+    --coupon-bg: #33251D;
+    --toast-bg: #F7EAE0;
+    --toast-ink: #2A1710;
+  }
+}
+
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+body.sheet-open { overflow: hidden; }
+body.lock { overflow: hidden; }
+
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+input, select, textarea { font: inherit; color: var(--text); }
+ul { margin: 0; padding: 0; list-style: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+.ic { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; }
+
+/* ---------- 상단 바 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--ground);
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.topbar-inner {
+  max-width: 1180px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 16px; min-height: 60px;
+}
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand-mark { width: 26px; height: 26px; color: var(--key); }
+.brand-text h1 {
+  font-family: Hahmlet, "Nanum Myeongjo", Georgia, serif;
+  font-size: 19px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap;
+}
+.brand-text p { font-size: 11.5px; color: var(--quiet); line-height: 1.25; margin-top: 1px; white-space: nowrap; }
+.top-actions { display: flex; gap: 8px; flex: 0 0 auto; align-items: center; }
+.hide-sm { display: none; }
+@media (min-width: 560px) { .hide-sm { display: inline; } }
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 16px; border-radius: 12px;
+  font-size: 14.5px; font-weight: 600; line-height: 1.15; white-space: nowrap;
+  transition: transform .12s ease-out, background .15s ease; user-select: none;
+}
+.btn:active { transform: scale(.97); }
+.btn.key { background: var(--key); color: var(--on-key); font-weight: 700; }
+.btn.key:hover { background: var(--key-deep); }
+.btn.soft { background: var(--surface-2); color: var(--text); }
+.btn.soft:hover { background: var(--line); }
+.btn.danger-fill { background: var(--danger-fill); color: var(--on-danger); font-weight: 700; }
+.btn.sm { padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+.btn.full { width: 100%; }
+.btn.grow { flex: 1 1 0; min-width: 0; }
+.btn-sub { font-weight: 600; font-size: 12.5px; opacity: .88; }
+.btn.danger-soft { background: var(--danger-soft); color: var(--danger); font-weight: 700; width: 100%; }
+
+.icon-btn {
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; color: var(--text); flex: 0 0 auto;
+  transition: transform .12s ease-out, background .15s ease;
+}
+.icon-btn:active { transform: scale(.94); }
+.icon-btn:hover { background: var(--surface-2); }
+
+.chip {
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  background: var(--surface-2); font-size: 13.5px; font-weight: 700; color: var(--text);
+  transition: transform .12s ease-out, background .15s ease;
+}
+.chip:active { transform: scale(.97); }
+.chip:hover { background: var(--rose-wash); }
+
+/* ---------- 본문 ---------- */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
+
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border-radius: 18px; padding: 13px 15px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.stat:last-child { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat:last-child { grid-column: auto; }
+}
+@media (min-width: 960px) {
+  .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.s-label { font-size: 12.5px; color: var(--quiet); font-weight: 600; }
+.s-value { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.s-value small { font-size: 13px; font-weight: 600; color: var(--quiet); margin-left: 3px; letter-spacing: 0; }
+.s-sub { font-size: 12px; color: var(--quiet); }
+
+.main-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+@media (min-width: 960px) {
+  .main-grid { grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); align-items: start; }
+}
+.list-col { min-width: 0; }
+
+/* ---------- 검색·필터 ---------- */
+.search { position: relative; display: flex; align-items: center; }
+.search .s-ic { position: absolute; left: 13px; color: var(--quiet); pointer-events: none; display: flex; }
+.search input[type="text"] {
+  width: 100%; height: 48px; min-height: 48px; padding: 0 48px 0 42px; border: 0; border-radius: 14px;
+  background: var(--surface); font-size: 15px; color: var(--text); -webkit-appearance: none; appearance: none;
+}
+.search input[type="text"]::placeholder { color: var(--faint); }
+.search input[type="text"]:focus { outline: 2px solid var(--key); outline-offset: 0; }
+.search .clear {
+  position: absolute; right: 2px; width: 44px; height: 44px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--quiet);
+}
+.search .clear:hover { background: var(--surface-2); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.f-tab {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 13px;
+  border-radius: 999px; background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--quiet);
+  transition: transform .12s ease-out, background .15s ease, color .15s ease;
+}
+.f-tab .n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--quiet); }
+.f-tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+.f-tab[aria-selected="true"] .n { color: var(--on-key); opacity: .85; }
+.f-tab:active { transform: scale(.97); }
+
+.list-card { margin-top: 10px; background: var(--surface); border-radius: 20px; padding: 6px; display: flex; flex-direction: column; gap: 2px; min-height: 64px; }
+.m-row {
+  display: block; width: 100%; text-align: left; padding: 10px 12px; min-height: 64px;
+  border-radius: 14px; background: transparent;
+  transition: background .12s ease, transform .12s ease-out;
+}
+.m-row:hover { background: var(--surface-2); }
+.m-row.sel { background: var(--rose-wash); box-shadow: inset 0 0 0 1.5px var(--key); }
+.m-row:active { transform: scale(.99); }
+.m-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.m-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.m-no { margin-left: auto; font-size: 11.5px; color: var(--quiet); font-weight: 500; }
+.m-bottom { display: flex; align-items: center; gap: 8px; margin-top: 5px; flex-wrap: wrap; }
+.m-prog { font-size: 12.5px; font-weight: 700; }
+.m-meta { font-size: 12.5px; color: var(--quiet); }
+.list-empty { padding: 22px 16px; text-align: center; }
+.list-empty b { font-size: 14px; display: block; }
+.list-empty span { display: block; font-size: 12.5px; color: var(--quiet); margin-top: 4px; line-height: 1.5; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700;
+  padding: 2px 8px 2px 6px; border-radius: 999px; background: var(--surface-2); color: var(--text);
+  line-height: 1.5; white-space: nowrap;
+}
+.tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: block; flex: 0 0 auto; }
+.tag.t-normal { color: var(--quiet); }
+.tag.t-regular { color: var(--sage-deep); background: var(--sage-soft); }
+.tag.t-student { color: var(--amber); background: var(--amber-soft); }
+.tag.t-vip { color: var(--key-deep); background: var(--rose-wash); }
+
+.badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; line-height: 1.6; white-space: nowrap; }
+.badge.sage { background: var(--sage-soft); color: var(--sage-deep); }
+.badge.amber { background: var(--amber-soft); color: var(--amber); }
+
+.dots { display: inline-flex; gap: 3px; align-items: center; flex: 0 0 auto; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--slot-line); display: block; }
+.dot.on { background: var(--key); box-shadow: none; }
+.dots.lg { gap: 3px; }
+.dots.lg .dot { width: 8px; height: 8px; }
+
+/* ---------- 고객 상세 패널 ---------- */
+.detail { min-width: 0; background: var(--surface); border-radius: 20px; padding: 18px 18px 20px; }
+@media (min-width: 960px) {
+  .detail { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain; }
+}
+.d-empty { padding: 44px 12px; text-align: center; }
+.d-empty-title { font-family: Hahmlet, "Nanum Myeongjo", Georgia, serif; font-size: 18px; font-weight: 700; }
+.d-empty-sub { margin-top: 6px; font-size: 13px; color: var(--quiet); line-height: 1.55; }
+
+.d-head { display: flex; align-items: center; gap: 8px; }
+.d-back { display: none; margin-left: -8px; }
+.d-title { min-width: 0; flex: 1 1 auto; }
+.d-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.d-name { font-family: Hahmlet, "Nanum Myeongjo", Georgia, serif; font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.d-sub { margin-top: 3px; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+
+.d-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.d-stat { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.d-stat:first-child { grid-column: 1 / -1; }
+@media (min-width: 960px) {
+  .d-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .d-stat:first-child { grid-column: auto; }
+}
+.ds-l { font-size: 12px; color: var(--quiet); font-weight: 600; }
+.ds-v { font-size: 22px; font-weight: 700; line-height: 1.2; }
+.ds-v small { font-size: 12px; color: var(--quiet); font-weight: 600; margin-left: 1px; }
+.ds-s { font-size: 11.5px; color: var(--quiet); }
+.ds-dots { margin-top: 2px; }
+
+.d-sec { margin-top: 20px; }
+.d-h { font-size: 14.5px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.h-count { font-size: 12px; font-weight: 600; color: var(--quiet); }
+.hint { font-size: 12px; color: var(--quiet); margin-top: 8px; line-height: 1.5; }
+.act-row { display: flex; gap: 8px; margin-top: 8px; }
+
+.coupon { display: flex; align-items: center; gap: 10px; background: var(--coupon-bg); border-radius: 14px; padding: 10px 12px; margin-bottom: 6px; }
+.coupon.fresh { box-shadow: 0 0 0 2px var(--key); animation: freshPop .45s ease-out; }
+@keyframes freshPop { 0% { transform: scale(.97); } 60% { transform: scale(1.01); } 100% { transform: none; } }
+.coupon.used { background: var(--surface-2); }
+.cp-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.cp-title { font-size: 14px; font-weight: 700; }
+.cp-val { font-size: 13px; font-weight: 700; color: var(--key-deep); }
+.cp-meta { flex-basis: 100%; font-size: 12px; color: var(--quiet); }
+.coupon.used .cp-val, .coupon.used .cp-title { color: var(--quiet); }
+.cp-state { font-size: 12px; font-weight: 700; color: var(--quiet); white-space: nowrap; flex: 0 0 auto; }
+.coupon-used-list { margin-top: 4px; }
+.empty-line { font-size: 13px; color: var(--quiet); padding: 2px 0 8px; }
+.d-sec > .btn.full { margin-top: 4px; }
+
+.quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.f-l { font-size: 12px; font-weight: 600; color: var(--quiet); }
+.field-full { grid-column: 1 / -1; }
+input[type="text"], input[type="tel"], select, textarea {
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px;
+  background: var(--surface-2); font-size: 15px; color: var(--text); -webkit-appearance: none; appearance: none;
+}
+textarea { resize: vertical; min-height: 84px; line-height: 1.5; display: block; }
+input::placeholder, textarea::placeholder { color: var(--faint); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outline-offset: 0; }
+.sel-wrap { position: relative; display: block; }
+.sel-wrap select { padding-right: 36px; }
+.sel-caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--quiet); pointer-events: none; }
+
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 10px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 3px; border-radius: 12px; transition: transform .12s ease-out; }
+.tag-btn:active { transform: scale(.97); }
+.tag-btn .tag { font-size: 13px; padding: 5px 12px 5px 9px; font-weight: 600; }
+.tag-btn.on .tag { box-shadow: inset 0 0 0 1.5px var(--key); font-weight: 700; }
+.save-row { justify-content: flex-end; align-items: center; }
+.dirty-note { font-size: 12px; color: var(--amber); font-weight: 600; margin-right: auto; }
+.err { font-size: 12.5px; color: var(--danger); font-weight: 600; margin-top: 6px; line-height: 1.45; }
+
+.hist { display: flex; flex-direction: column; gap: 2px; }
+.h-row { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; }
+.h-date { flex: 0 0 auto; width: 82px; font-size: 11.5px; color: var(--quiet); }
+.h-body { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 1px 8px; align-items: baseline; }
+.h-label { font-size: 13.5px; font-weight: 600; }
+.h-note { font-size: 12.5px; color: var(--quiet); }
+.h-delta { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.tone-plus { color: var(--sage-deep); }
+.tone-minus { color: var(--danger); }
+.tone-key { color: var(--key-deep); }
+
+.d-danger { margin-top: 22px; }
+
+/* ---------- 최근 매장 활동 ---------- */
+.logs-sec { margin-top: 20px; }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.sec-head h2 { font-family: Hahmlet, "Nanum Myeongjo", Georgia, serif; font-size: 18px; font-weight: 700; }
+.link-btn { min-height: 44px; padding: 0 13px; border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--key-deep); background: var(--surface); transition: transform .12s ease-out; }
+.link-btn:active { transform: scale(.97); }
+.logs-card { background: var(--surface); border-radius: 20px; padding: 8px 6px; }
+@media (min-width: 960px) {
+  .logs-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+}
+.log-row { display: flex; gap: 10px; padding: 10px 12px; min-width: 0; }
+.lg-main { flex: 1 1 auto; min-width: 0; }
+.lg-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.lg-name { font-size: 14px; font-weight: 700; }
+.lg-no { font-size: 11.5px; color: var(--quiet); }
+.lg-label { font-size: 13px; font-weight: 500; }
+.lg-note { margin-top: 2px; font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+.lg-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.lg-delta { font-size: 12.5px; font-weight: 700; }
+.lg-time { font-size: 11px; color: var(--quiet); }
+
+/* ---------- 모바일 상세 시트 ---------- */
+@keyframes sheetIn { from { transform: translateY(18px); opacity: .55; } to { transform: none; opacity: 1; } }
+@media (max-width: 959px) {
+  .detail { display: none; }
+  .detail.open {
+    display: block; position: fixed; inset: 0; z-index: 60; background: var(--ground);
+    border-radius: 0; padding: 0; max-height: none; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain; animation: sheetIn .2s ease-out;
+  }
+  .detail.open .d-inner { padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
+  .detail .d-head {
+    position: sticky; top: 0; z-index: 3; background: var(--ground);
+    margin: 0 -16px; padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .detail .d-stats { margin-top: 14px; }
+  .d-back { display: inline-flex; }
+  .detail .d-back { margin-left: 0; }
+}
+
+/* ---------- 모달 ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 100; background: rgb(24 12 6 / .48);
+  display: flex; align-items: flex-end; justify-content: center; overflow-y: auto;
+}
+.dialog {
+  width: 100%; max-width: 480px; background: var(--surface); border-radius: 20px 20px 0 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 8px 28px rgb(0 0 0 / .24); animation: sheetIn .2s ease-out;
+}
+.dialog.wide { max-width: 520px; }
+@media (min-width: 640px) {
+  .overlay { align-items: center; padding: 24px; }
+  .dialog { border-radius: 20px; padding: 22px; }
+}
+.dialog h2 { font-family: Hahmlet, "Nanum Myeongjo", Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.3; }
+.dlg-msg { margin-top: 8px; font-size: 14px; color: var(--quiet); line-height: 1.55; }
+.dlg-actions { display: flex; gap: 8px; margin-top: 16px; }
+.dlg-actions .btn { flex: 1 1 0; }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -6px 0 0; }
+.new-no { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
+.new-no b { color: var(--text); }
+.mform { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+@media (max-width: 359px) { .mform { grid-template-columns: 1fr; } }
+
+/* ---------- 토스트 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 90;
+  transform: translate(-50%, 10px); width: max-content; max-width: min(420px, calc(100vw - 32px));
+  background: var(--toast-bg); color: var(--toast-ink); padding: 12px 18px; border-radius: 16px;
+  font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+  box-shadow: 0 8px 28px rgb(0 0 0 / .22);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- 인라인 아이콘 스프라이트 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="2.7"/><circle cx="16.6" cy="10.5" r="2.7"/><circle cx="14.8" cy="16" r="2.7"/><circle cx="9.2" cy="16" r="2.7"/><circle cx="7.4" cy="10.5" r="2.7"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5L16.5 11"/><path d="M5 19h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7l.9 11.4a1.6 1.6 0 0 0 1.6 1.6h6a1.6 1.6 0 0 0 1.6-1.6L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9Z"/><path d="M14.5 8v8" stroke-dasharray="2 2.5"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg class="ic brand-mark" aria-hidden="true"><use href="#i-flower"/></svg>
+      <div class="brand-text">
+        <h1>봄결 헤어샵</h1>
+        <p>고객 관리 · CRM</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn soft" id="export-csv" data-testid="export-csv" aria-label="CSV 내보내기">
+        <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>CSV<span class="hide-sm"> 내보내기</span></span>
+      </button>
+      <button type="button" class="btn key" id="open-new" data-testid="open-new" aria-label="신규 고객 등록">
+        <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>신규 고객</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-label="매장 현황">
+    <div class="stats" id="stats" data-testid="stats"></div>
+  </section>
+
+  <div class="main-grid">
+    <section class="list-col" aria-label="고객 목록">
+      <div class="search">
+        <span class="s-ic"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+        <input id="search" data-testid="search" type="text" inputmode="search" autocomplete="off" placeholder="이름·전화번호·회원번호·디자이너·메모 검색" aria-label="고객 검색">
+        <button type="button" class="clear" id="search-clear" data-testid="search-clear" aria-label="검색어 지우기" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="filters" role="tablist" aria-label="고객 필터">
+        <button type="button" class="f-tab" role="tab" aria-selected="true" data-filter="all" id="filter-all" data-testid="filter-all">전체 <span class="n" id="cnt-all">0</span></button>
+        <button type="button" class="f-tab" role="tab" aria-selected="false" data-filter="coupon" id="filter-coupon" data-testid="filter-coupon">무료권 보유 <span class="n" id="cnt-coupon">0</span></button>
+        <button type="button" class="f-tab" role="tab" aria-selected="false" data-filter="near" id="filter-near" data-testid="filter-near">곧 달성 <span class="n" id="cnt-near">0</span></button>
+        <button type="button" class="f-tab" role="tab" aria-selected="false" data-filter="vip" id="filter-vip" data-testid="filter-vip">단골·VIP <span class="n" id="cnt-vip">0</span></button>
+      </div>
+      <div class="list-card" id="member-list" data-testid="member-list" aria-live="polite"></div>
+    </section>
+
+    <aside class="detail" id="detail" data-testid="detail" aria-label="고객 상세"></aside>
+  </div>
+
+  <section class="logs-sec" aria-label="최근 매장 활동">
+    <div class="sec-head">
+      <h2>최근 매장 활동</h2>
+      <button type="button" class="link-btn" id="logs-toggle" data-testid="logs-toggle" hidden></button>
+    </div>
+    <div class="logs-card" id="log-list" data-testid="log-list"></div>
+  </section>
+</main>
+
+<!-- 확인 시트 -->
+<div class="overlay" id="confirm-overlay" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+    <h2 id="confirm-title"></h2>
+    <p class="dlg-msg" id="confirm-msg"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn soft" id="confirm-cancel" data-testid="confirm-cancel">취소</button>
+      <button type="button" class="btn key" id="confirm-ok" data-testid="confirm-ok">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 신규 고객 등록 -->
+<div class="overlay" id="new-overlay" hidden>
+  <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="new-title">
+    <div class="dlg-head">
+      <h2 id="new-title">신규 고객 등록</h2>
+      <button type="button" class="icon-btn" id="new-close" data-testid="new-close" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="new-no">회원번호는 자동으로 부여됩니다 · 다음 번호 <b class="mono" id="new-no-preview">BG-0006</b></p>
+    <form id="new-form" class="mform" novalidate>
+      <label class="field"><span class="f-l">이름 *</span><input id="new-name" data-testid="new-name" type="text" maxlength="20" autocomplete="off" placeholder="고객 이름"></label>
+      <label class="field"><span class="f-l">전화번호</span><input id="new-phone" data-testid="new-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000"></label>
+      <label class="field"><span class="f-l">담당 디자이너</span><span class="sel-wrap"><select id="new-designer" data-testid="new-designer"><option value="김원장">김원장</option><option value="박실장">박실장</option><option value="이하은">이하은</option><option value="__custom__">직접 입력…</option></select><svg class="ic sel-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+      <label class="field" id="new-designer-custom-wrap" hidden><span class="f-l">디자이너 직접 입력</span><input id="new-designer-custom" data-testid="new-designer-custom" type="text" maxlength="20" autocomplete="off" placeholder="예: 최지우"></label>
+      <div class="field field-full">
+        <span class="f-l">고객 태그</span>
+        <div class="tag-row" role="radiogroup" aria-label="고객 태그" id="new-tag-row">
+          <button type="button" class="tag-btn on" data-newtag="일반" role="radio" aria-checked="true"><span class="tag t-normal"><i></i>일반</span></button>
+          <button type="button" class="tag-btn" data-newtag="단골" role="radio" aria-checked="false"><span class="tag t-regular"><i></i>단골</span></button>
+          <button type="button" class="tag-btn" data-newtag="학생" role="radio" aria-checked="false"><span class="tag t-student"><i></i>학생</span></button>
+          <button type="button" class="tag-btn" data-newtag="VIP" role="radio" aria-checked="false"><span class="tag t-vip"><i></i>VIP</span></button>
+        </div>
+      </div>
+      <label class="field field-full"><span class="f-l">시술 메모</span><textarea id="new-memo" data-testid="new-memo" rows="3" maxlength="300" placeholder="모발 상태, 약제·레시피, 선호 스타일"></textarea></label>
+      <p class="err field-full" id="new-err" hidden></p>
+      <div class="dlg-actions field-full">
+        <button type="button" class="btn soft" id="new-cancel" data-testid="new-cancel">취소</button>
+        <button type="submit" class="btn key" id="new-submit" data-testid="new-submit">등록</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 상수 ---------- */
+  var KEY_MEMBERS = 'bomgyeol_crm/members';
+  var KEY_LOGS = 'bomgyeol_crm/logs';
+  var STAMP_MAX = 10;
+  var POINT_PER_STAMP = 200;
+  var COUPON_TITLE = '커트 기본권';
+  var COUPON_VALUE = 18000;
+  var DESIGNERS = ['김원장', '박실장', '이하은'];
+  var TAGS = ['일반', '단골', '학생', 'VIP'];
+  var TAG_CLASS = { '일반': 't-normal', '단골': 't-regular', '학생': 't-student', 'VIP': 't-vip' };
+  var CUSTOM = '__custom__';
+  var LOG_PREVIEW = 8;
+  var QUICK_AMOUNTS = [500, 1000, 2000, 5000];
+
+  var KIND_META = {
+    'stamp': { label: '스탬프 적립', tone: 'tone-plus' },
+    'stamp-cancel': { label: '스탬프 취소', tone: 'tone-minus' },
+    'point-add': { label: '포인트 적립', tone: 'tone-plus' },
+    'point-use': { label: '포인트 차감', tone: 'tone-minus' },
+    'coupon-issued': { label: '무료권 발급', tone: 'tone-key' },
+    'coupon-used': { label: '무료권 사용', tone: 'tone-key' },
+    'member-new': { label: '신규 등록', tone: 'tone-plus' },
+    'member-delete': { label: '고객 삭제', tone: 'tone-minus' }
+  };
+
+  /* ---------- 유틸 ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function toInt(v, fb) { var n = Number(v); return isFinite(n) ? Math.round(n) : fb; }
+  function fmtNum(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function digits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+  function kst(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    var t = new Date(d.getTime() + 9 * 3600 * 1000);
+    return { y: t.getUTCFullYear(), mo: pad2(t.getUTCMonth() + 1), d: pad2(t.getUTCDate()), h: pad2(t.getUTCHours()), mi: pad2(t.getUTCMinutes()) };
+  }
+  function fmtDate(iso) { var p = kst(iso); return p ? p.y + '.' + p.mo + '.' + p.d : ''; }
+  function fmtDateTime(iso) { var p = kst(iso); return p ? p.mo + '.' + p.d + ' ' + p.h + ':' + p.mi : ''; }
+  function nowIso() { return new Date().toISOString(); }
+  function kstDay(iso) { var p = kst(iso); return p ? p.y + '-' + p.mo + '-' + p.d : ''; }
+  function kstMonth(iso) { var p = kst(iso); return p ? p.y + '-' + p.mo : ''; }
+  function kstTodayKey() { var t = new Date(Date.now() + 9 * 3600 * 1000); return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate()); }
+  function kstMonthKey() { var t = new Date(Date.now() + 9 * 3600 * 1000); return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1); }
+  function fmtPhone(v) {
+    var d = digits(v).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+  function ic(name) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+  function isMobile() { return window.matchMedia('(max-width: 959px)').matches; }
+
+  /* ---------- 초기 샘플 데이터 ---------- */
+  function seedMembers() {
+    return [
+      {
+        id: 'm1', no: 'BG-0001', name: '김서연', phone: '010-2845-7316', designer: '이하은', tag: '단골',
+        memo: '자연 갈색 베이스. 8레벨 탈색 후 9NB 톤다운. 끝머리 건조 주의 — 홈케어 오일 권장.',
+        stamps: 8, rounds: 1, points: 3400,
+        coupons: [
+          { id: 'c-m1-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-10-18T15:20:00+09:00', status: 'available', usedAt: null, auto: true }
+        ],
+        createdAt: '2026-08-12T11:00:00+09:00'
+      },
+      {
+        id: 'm2', no: 'BG-0002', name: '박민지', phone: '010-9157-2048', designer: '김원장', tag: 'VIP',
+        memo: '애쉬 브라운 컬러. 6% 비누컬 20분. 두피 민감 — 저자극 샴푸 사용.',
+        stamps: 9, rounds: 2, points: 4800,
+        coupons: [
+          { id: 'c-m2-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-11-22T16:10:00+09:00', status: 'used', usedAt: '2026-12-03T15:00:00+09:00', auto: true },
+          { id: 'c-m2-2', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-09-30T13:20:00+09:00', status: 'available', usedAt: null, auto: true }
+        ],
+        createdAt: '2026-05-08T14:30:00+09:00'
+      },
+      {
+        id: 'm3', no: 'BG-0003', name: '정수빈', phone: '010-3348-6621', designer: '박실장', tag: '단골',
+        memo: '클리닉 매달 1회. 염색 후 컬러 유지 어려워함 — 저자극 컬러 추천. 앞머리 잔머리 정리 포함.',
+        stamps: 5, rounds: 3, points: 2600,
+        coupons: [
+          { id: 'c-m3-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-12-10T16:40:00+09:00', status: 'available', usedAt: null, auto: true }
+        ],
+        createdAt: '2026-03-21T12:00:00+09:00'
+      },
+      {
+        id: 'm4', no: 'BG-0004', name: '이지훈', phone: '010-7702-1935', designer: '박실장', tag: '일반',
+        memo: '남성 커트. 옆뒤 2블록 컷 후 다운펌. 정수리 볼륨 꼭 살리기.',
+        stamps: 3, rounds: 0, points: 600,
+        coupons: [],
+        createdAt: '2026-11-10T10:30:00+09:00'
+      },
+      {
+        id: 'm5', no: 'BG-0005', name: '최현우', phone: '010-4026-8890', designer: '이하은', tag: '학생',
+        memo: '학생 할인 적용. 커트만, 앞머리 시스루. 시험 기간엔 늦은 시간 예약 선호.',
+        stamps: 2, rounds: 1, points: 1200,
+        coupons: [
+          { id: 'c-m5-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-09-15T14:00:00+09:00', status: 'used', usedAt: '2026-10-02T17:20:00+09:00', auto: true }
+        ],
+        createdAt: '2026-04-02T16:00:00+09:00'
+      }
+    ];
+  }
+
+  function seedLogs() {
+    function L(id, at, kind, memberId, name, no, amount, note) {
+      var o = { id: id, at: at, kind: kind, memberId: memberId, memberName: name, memberNo: no };
+      if (amount != null) o.amount = amount;
+      if (note) o.note = note;
+      return o;
+    }
+    return [
+      L('l-s01', '2026-12-23T18:40:00+09:00', 'stamp', 'm1', '김서연', 'BG-0001', null, '커트 + 클리닉'),
+      L('l-s02', '2026-12-23T15:10:00+09:00', 'stamp', 'm3', '정수빈', 'BG-0003', null, '뿌리 염색'),
+      L('l-s03', '2026-12-22T19:05:00+09:00', 'stamp', 'm2', '박민지', 'BG-0002', null, '애쉬 브라운 컬러'),
+      L('l-s04', '2026-12-21T14:20:00+09:00', 'stamp', 'm4', '이지훈', 'BG-0004', null, '커트 + 다운펌'),
+      L('l-s05', '2026-12-20T11:30:00+09:00', 'stamp', 'm5', '최현우', 'BG-0005', null, '학생 커트'),
+      L('l-s06', '2026-12-18T16:20:00+09:00', 'point-add', 'm1', '김서연', 'BG-0001', 500, '시술 후기 작성 보너스'),
+      L('l-s07', '2026-12-12T12:15:00+09:00', 'stamp', 'm1', '김서연', 'BG-0001', null, '커트'),
+      L('l-s08', '2026-12-10T16:40:00+09:00', 'coupon-issued', 'm3', '정수빈', 'BG-0003', null, '스탬프 10개 달성 자동 발급'),
+      L('l-s09', '2026-12-08T14:40:00+09:00', 'stamp', 'm2', '박민지', 'BG-0002', null, '클리닉'),
+      L('l-s10', '2026-12-05T19:30:00+09:00', 'stamp', 'm4', '이지훈', 'BG-0004', null, '커트'),
+      L('l-s11', '2026-12-03T15:00:00+09:00', 'coupon-used', 'm2', '박민지', 'BG-0002', null, '커트 기본권 사용 · 커트 + 클리닉'),
+      L('l-s12', '2026-12-01T16:00:00+09:00', 'stamp', 'm5', '최현우', 'BG-0005', null, '앞머리 정리'),
+      L('l-s13', '2026-11-26T18:05:00+09:00', 'coupon-used', 'm3', '정수빈', 'BG-0003', null, '커트 기본권 사용'),
+      L('l-s14', '2026-11-22T16:10:00+09:00', 'coupon-issued', 'm2', '박민지', 'BG-0002', null, '스탬프 10개 달성 자동 발급'),
+      L('l-s15', '2026-11-20T13:50:00+09:00', 'stamp', 'm1', '김서연', 'BG-0001', null, '뿌리 염색'),
+      L('l-s16', '2026-11-19T17:10:00+09:00', 'stamp', 'm4', '이지훈', 'BG-0004', null, '커트 + 스타일링'),
+      L('l-s17', '2026-11-10T10:30:00+09:00', 'member-new', 'm4', '이지훈', 'BG-0004', null, '신규 고객 등록 · 담당 박실장'),
+      L('l-s18', '2026-10-18T15:20:00+09:00', 'coupon-issued', 'm1', '김서연', 'BG-0001', null, '스탬프 10개 달성 자동 발급'),
+      L('l-s19', '2026-10-02T17:20:00+09:00', 'coupon-used', 'm5', '최현우', 'BG-0005', null, '커트 기본권 사용'),
+      L('l-s20', '2026-09-30T13:20:00+09:00', 'coupon-issued', 'm2', '박민지', 'BG-0002', null, '스탬프 10개 달성 자동 발급'),
+      L('l-s21', '2026-09-15T14:00:00+09:00', 'coupon-issued', 'm5', '최현우', 'BG-0005', null, '스탬프 10개 달성 자동 발급')
+    ];
+  }
+
+  /* ---------- 저장·불러오기 ---------- */
+  function normalizeMember(m) {
+    if (!m || typeof m !== 'object' || typeof m.id !== 'string' || typeof m.name !== 'string' || !m.name) return null;
+    var coupons = Array.isArray(m.coupons) ? m.coupons.filter(function (c) { return c && typeof c.id === 'string'; }).map(function (c) {
+      return {
+        id: c.id,
+        title: typeof c.title === 'string' && c.title ? c.title : COUPON_TITLE,
+        value: toInt(c.value, COUPON_VALUE),
+        issuedAt: typeof c.issuedAt === 'string' ? c.issuedAt : nowIso(),
+        status: c.status === 'used' ? 'used' : 'available',
+        usedAt: typeof c.usedAt === 'string' ? c.usedAt : null,
+        auto: !!c.auto
+      };
+    }) : [];
+    return {
+      id: m.id,
+      no: typeof m.no === 'string' && m.no ? m.no : 'BG-0000',
+      name: m.name,
+      phone: typeof m.phone === 'string' ? m.phone : '',
+      designer: typeof m.designer === 'string' ? m.designer : '',
+      tag: TAGS.indexOf(m.tag) >= 0 ? m.tag : '일반',
+      memo: typeof m.memo === 'string' ? m.memo : '',
+      stamps: Math.max(0, Math.min(STAMP_MAX - 1, toInt(m.stamps, 0))),
+      rounds: Math.max(0, toInt(m.rounds, 0)),
+      points: Math.max(0, toInt(m.points, 0)),
+      coupons: coupons,
+      createdAt: typeof m.createdAt === 'string' ? m.createdAt : nowIso()
+    };
+  }
+  function normalizeLog(l) {
+    if (!l || typeof l !== 'object' || typeof l.id !== 'string' || typeof l.kind !== 'string') return null;
+    var o = {
+      id: l.id, at: typeof l.at === 'string' ? l.at : nowIso(), kind: l.kind,
+      memberId: typeof l.memberId === 'string' ? l.memberId : '',
+      memberName: typeof l.memberName === 'string' ? l.memberName : '',
+      memberNo: typeof l.memberNo === 'string' ? l.memberNo : ''
+    };
+    if (l.amount != null) o.amount = toInt(l.amount, 0);
+    if (typeof l.note === 'string' && l.note) o.note = l.note;
+    return o;
+  }
+
+  var members, logs;
+  (function loadState() {
+    var storedMembers = null, storedLogs = null;
+    try {
+      var rawM = localStorage.getItem(KEY_MEMBERS);
+      if (rawM) {
+        var p = JSON.parse(rawM);
+        if (Array.isArray(p)) storedMembers = p.map(normalizeMember).filter(Boolean);
+      }
+    } catch (e) {}
+    try {
+      var rawL = localStorage.getItem(KEY_LOGS);
+      if (rawL) {
+        var q = JSON.parse(rawL);
+        if (Array.isArray(q)) storedLogs = q.map(normalizeLog).filter(Boolean);
+      }
+    } catch (e) {}
+    if (storedMembers) { members = storedMembers; logs = storedLogs || []; }
+    else { members = seedMembers(); logs = seedLogs(); }
+  })();
+
+  function saveMembers() { try { localStorage.setItem(KEY_MEMBERS, JSON.stringify(members)); } catch (e) {} }
+  function saveLogs() { try { localStorage.setItem(KEY_LOGS, JSON.stringify(logs)); } catch (e) {} }
+  function persist() { saveMembers(); saveLogs(); }
+  function addLog(o) { o.id = uid('l'); if (!o.at) o.at = nowIso(); logs.unshift(o); return o; }
+
+  /* ---------- 상태 ---------- */
+  var selectedId = members.length ? members[0].id : null;
+  var filter = 'all';
+  var query = '';
+  var detailOpen = false;
+  var logsExpanded = false;
+  var pendingTag = null;
+  var pendingNewTag = '일반';
+  var freshCouponId = null;
+  var openModal = null;
+  var confirmCtx = null;
+  var dupWarnPhone = '';
+
+  var detailEl = $('#detail');
+  var listEl = $('#member-list');
+
+  /* ---------- 조회 도우미 ---------- */
+  function memberById(id) { for (var i = 0; i < members.length; i++) { if (members[i].id === id) return members[i]; } return null; }
+  function availableCoupons(m) { return m.coupons.filter(function (c) { return c.status === 'available'; }); }
+  function availableCouponCount(m) { return availableCoupons(m).length; }
+  function kindMeta(k) { return KIND_META[k] || { label: k, tone: '' }; }
+  function logDelta(l) {
+    switch (l.kind) {
+      case 'stamp': return '+1 · +200P';
+      case 'stamp-cancel': return '-1 · -200P';
+      case 'point-add': return '+' + fmtNum(l.amount || 0) + 'P';
+      case 'point-use': return '-' + fmtNum(l.amount || 0) + 'P';
+      case 'coupon-issued': return '무료권 +1매';
+      case 'coupon-used': return '무료권 사용';
+      case 'member-new': return '신규';
+      case 'member-delete': return '삭제';
+      default: return '';
+    }
+  }
+  function tagPill(tag) {
+    var t = TAG_CLASS[tag] ? tag : '일반';
+    return '<span class="tag ' + TAG_CLASS[t] + '"><i></i>' + esc(t) + '</span>';
+  }
+  function stampsDots(m, extra) {
+    var out = '';
+    for (var i = 1; i <= STAMP_MAX; i++) out += '<span class="dot' + (i <= m.stamps ? ' on' : '') + '"></span>';
+    return '<span class="dots' + (extra ? ' ' + extra : '') + '" aria-hidden="true">' + out + '</span>';
+  }
+  function nextMemberNo() {
+    var max = 0;
+    members.forEach(function (m) { var mm = /^BG-(\d+)$/i.exec(m.no || ''); if (mm) max = Math.max(max, parseInt(mm[1], 10)); });
+    return 'BG-' + String(max + 1).padStart(4, '0');
+  }
+  function isCustomDesigner(d) { return !!d && DESIGNERS.indexOf(d) < 0; }
+  function designerOptions(current) {
+    var out = '<option value=""' + (!current ? ' selected' : '') + '>지정 없음</option>';
+    DESIGNERS.forEach(function (d) { out += '<option value="' + esc(d) + '"' + (d === current ? ' selected' : '') + '>' + esc(d) + '</option>'; });
+    out += '<option value="' + CUSTOM + '"' + (isCustomDesigner(current) ? ' selected' : '') + '>직접 입력…</option>';
+    return out;
+  }
+
+  /* ---------- 토스트 ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 대시보드 ---------- */
+  function computeStats() {
+    var avail = 0, pts = 0, vip = 0;
+    members.forEach(function (m) { avail += availableCouponCount(m); pts += m.points; if (m.tag === 'VIP' || m.tag === '단골') vip++; });
+    var today = kstTodayKey(), month = kstMonthKey();
+    var todayStamps = 0, monthStamps = 0, monthUsed = 0, monthTreat = 0;
+    logs.forEach(function (l) {
+      if (l.kind === 'stamp' && kstDay(l.at) === today) todayStamps++;
+      if (kstMonth(l.at) === month) {
+        if (l.kind === 'stamp') { monthStamps++; monthTreat++; }
+        if (l.kind === 'coupon-used') { monthUsed++; monthTreat++; }
+      }
+    });
+    return { count: members.length, avail: avail, pts: pts, vip: vip, todayStamps: todayStamps, monthStamps: monthStamps, monthUsed: monthUsed, monthTreat: monthTreat };
+  }
+  function statTile(testid, label, value, unit, sub) {
+    return '<div class="stat" data-testid="' + testid + '">' +
+      '<span class="s-label">' + label + '</span>' +
+      '<span class="s-value mono" data-testid="' + testid + '-value">' + value + '<small>' + unit + '</small></span>' +
+      '<span class="s-sub">' + sub + '</span>' +
+      '</div>';
+  }
+  function renderStats() {
+    var s = computeStats();
+    $('#stats').innerHTML =
+      statTile('stat-customers', '등록 고객', fmtNum(s.count), '명', '단골·VIP ' + s.vip + '명') +
+      statTile('stat-coupons', '무료 커트권', fmtNum(s.avail), '매', '사용 가능') +
+      statTile('stat-points', '보유 포인트', fmtNum(s.pts), 'P', '전체 회원 합계') +
+      statTile('stat-today', '오늘 스탬프', fmtNum(s.todayStamps), '건', '이번 달 ' + s.monthStamps + '건') +
+      statTile('stat-month', '이번 달 시술', fmtNum(s.monthTreat), '건', '무료권 사용 ' + s.monthUsed + '매');
+  }
+
+  /* ---------- 필터·검색 ---------- */
+  function matchesFilter(m) {
+    if (filter === 'coupon') return availableCouponCount(m) > 0;
+    if (filter === 'near') return m.stamps >= STAMP_MAX - 2;
+    if (filter === 'vip') return m.tag === 'VIP' || m.tag === '단골';
+    return true;
+  }
+  function matchesQuery(m, q) {
+    if (!q) return true;
+    var ql = q.toLowerCase();
+    var qd = digits(q);
+    if (m.name.toLowerCase().indexOf(ql) >= 0) return true;
+    if (m.no.toLowerCase().indexOf(ql) >= 0) return true;
+    if (m.designer.toLowerCase().indexOf(ql) >= 0) return true;
+    if (m.memo.toLowerCase().indexOf(ql) >= 0) return true;
+    if (m.tag.toLowerCase().indexOf(ql) >= 0) return true;
+    if (qd && digits(m.phone).indexOf(qd) >= 0) return true;
+    return false;
+  }
+  function filteredMembers() {
+    var q = query.trim();
+    return members.filter(function (m) { return matchesFilter(m) && matchesQuery(m, q); });
+  }
+  function renderCounts() {
+    $('#cnt-all').textContent = members.length;
+    $('#cnt-coupon').textContent = members.filter(function (m) { return availableCouponCount(m) > 0; }).length;
+    $('#cnt-near').textContent = members.filter(function (m) { return m.stamps >= STAMP_MAX - 2; }).length;
+    $('#cnt-vip').textContent = members.filter(function (m) { return m.tag === 'VIP' || m.tag === '단골'; }).length;
+  }
+  function setFilterUI() {
+    $all('.f-tab').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-filter') === filter ? 'true' : 'false'); });
+  }
+
+  /* ---------- 고객 목록 ---------- */
+  function rowHtml(m) {
+    var avail = availableCouponCount(m);
+    var badges = '';
+    if (avail > 0) badges += '<span class="badge sage">무료권 ' + avail + '</span>';
+    if (m.stamps >= STAMP_MAX - 2) badges += '<span class="badge amber">곧 달성</span>';
+    return '<button type="button" class="m-row' + (m.id === selectedId ? ' sel' : '') + '" data-testid="member-row" data-id="' + esc(m.id) + '" aria-pressed="' + (m.id === selectedId ? 'true' : 'false') + '">' +
+      '<span class="m-top"><span class="m-name">' + esc(m.name) + '</span>' + tagPill(m.tag) + badges + '<span class="m-no mono">' + esc(m.no) + '</span></span>' +
+      '<span class="m-bottom">' + stampsDots(m) + '<span class="m-prog mono">' + m.stamps + '/10</span><span class="m-meta mono">' + fmtNum(m.points) + 'P</span>' + (m.designer ? '<span class="m-meta">' + esc(m.designer) + '</span>' : '') + '</span>' +
+      '</button>';
+  }
+  function renderList() {
+    var list = filteredMembers();
+    if (!members.length) {
+      listEl.innerHTML = '<div class="list-empty"><b>등록된 고객이 없습니다</b><span>위의 ‘신규 고객’ 버튼으로 첫 고객을 등록해 보세요.</span></div>';
+      return;
+    }
+    if (!list.length) {
+      listEl.innerHTML = '<div class="list-empty"><b>조건에 맞는 고객이 없습니다</b><span>검색어를 지우거나 다른 필터를 선택해 보세요.</span></div>';
+      return;
+    }
+    listEl.innerHTML = list.map(rowHtml).join('');
+  }
+
+  /* ---------- 고객 상세 ---------- */
+  function couponRowHtml(c) {
+    if (c.status === 'available') {
+      return '<div class="coupon' + (c.id === freshCouponId ? ' fresh' : '') + '" data-testid="coupon-item" data-status="available" data-id="' + esc(c.id) + '">' +
+        '<div class="cp-main"><span class="cp-title">' + esc(c.title) + '</span><span class="cp-val mono">' + fmtNum(c.value) + '원</span>' +
+        '<span class="cp-meta">발급 ' + fmtDate(c.issuedAt) + (c.auto ? ' · 자동 발급' : ' · 수동 발급') + '</span></div>' +
+        '<button type="button" class="btn soft sm" data-act="coupon-use" data-id="' + esc(c.id) + '" data-testid="coupon-use">사용 완료</button>' +
+        '</div>';
+    }
+    return '<div class="coupon used" data-testid="coupon-item" data-status="used" data-id="' + esc(c.id) + '">' +
+      '<div class="cp-main"><span class="cp-title">' + esc(c.title) + '</span><span class="cp-val mono">' + fmtNum(c.value) + '원</span>' +
+      '<span class="cp-meta">사용 ' + fmtDate(c.usedAt) + ' · 발급 ' + fmtDate(c.issuedAt) + '</span></div>' +
+      '<span class="cp-state">사용됨</span>' +
+      '</div>';
+  }
+  function histRowHtml(l) {
+    var meta = kindMeta(l.kind);
+    return '<li class="h-row" data-testid="hist-row">' +
+      '<span class="h-date mono">' + fmtDateTime(l.at) + '</span>' +
+      '<span class="h-body"><span class="h-label">' + esc(meta.label) + '</span>' + (l.note ? '<span class="h-note">' + esc(l.note) + '</span>' : '') + '</span>' +
+      '<span class="h-delta mono ' + meta.tone + '">' + esc(logDelta(l)) + '</span>' +
+      '</li>';
+  }
+  function renderDetail() {
+    var prevScroll = detailEl.scrollTop;
+    var prevId = detailEl.getAttribute('data-id') || '';
+    var m = memberById(selectedId);
+    pendingTag = null;
+    if (!m) {
+      detailEl.setAttribute('data-id', '');
+      detailEl.classList.remove('open');
+      detailEl.innerHTML = '<div class="d-inner"><div class="d-empty"><p class="d-empty-title">고객을 선택해 주세요</p><p class="d-empty-sub">목록에서 고객을 누르면 상세 정보와 스탬프·포인트·무료권 관리가 여기에 열립니다.</p></div></div>';
+      return;
+    }
+    detailEl.setAttribute('data-id', m.id);
+
+    var avail = m.coupons.filter(function (c) { return c.status === 'available'; }).sort(function (a, b) { return String(b.issuedAt).localeCompare(String(a.issuedAt)); });
+    var used = m.coupons.filter(function (c) { return c.status === 'used'; }).sort(function (a, b) { return String(b.usedAt || '').localeCompare(String(a.usedAt || '')); });
+    var hist = logs.filter(function (l) { return l.memberId === m.id; });
+
+    var html = '<div class="d-inner">';
+
+    /* 머리 */
+    html += '<div class="d-head">' +
+      '<button type="button" class="icon-btn d-back" data-act="back" data-testid="detail-close" aria-label="목록으로 돌아가기">' + ic('back') + '</button>' +
+      '<div class="d-title">' +
+        '<div class="d-name-row"><h2 class="d-name" data-testid="d-name">' + esc(m.name) + '</h2>' + tagPill(m.tag) + '</div>' +
+        '<p class="d-sub"><span class="mono">' + esc(m.no) + '</span>' + (m.designer ? ' · 담당 ' + esc(m.designer) : '') + (m.phone ? ' · <span class="mono">' + esc(m.phone) + '</span>' : '') + '</p>' +
+      '</div>' +
+      '</div>';
+
+    /* 요약 3칸 */
+    html += '<div class="d-stats">' +
+      '<div class="d-stat"><span class="ds-l">스탬프</span><span class="ds-v mono" data-testid="d-stamps">' + m.stamps + '<small>/10</small></span><span class="ds-dots">' + stampsDots(m, 'lg') + '</span></div>' +
+      '<div class="d-stat"><span class="ds-l">포인트</span><span class="ds-v mono" data-testid="d-points">' + fmtNum(m.points) + '<small>P</small></span><span class="ds-s">완료 라운드 ' + m.rounds + '회</span></div>' +
+      '<div class="d-stat"><span class="ds-l">무료 커트권</span><span class="ds-v mono" data-testid="d-coupons">' + avail.length + '<small>매</small></span><span class="ds-s">사용 가능</span></div>' +
+      '</div>';
+
+    /* 스탬프 */
+    html += '<section class="d-sec">' +
+      '<h3 class="d-h">스탬프</h3>' +
+      '<div class="act-row">' +
+        '<button type="button" class="btn key grow" data-act="stamp-add" data-testid="stamp-add">' + ic('plus') + ' 스탬프 적립 <span class="btn-sub">+200P</span></button>' +
+        '<button type="button" class="btn soft" data-act="stamp-sub" data-testid="stamp-sub" aria-label="스탬프 1개 취소">' + ic('minus') + ' 1 취소</button>' +
+      '</div>' +
+      '<p class="hint">10개를 채우면 18,000원 커트 기본권 1매가 자동 발급되고 스탬프는 0/10부터 다시 쌓입니다.</p>' +
+      '</section>';
+
+    /* 무료 커트권 */
+    html += '<section class="d-sec">' +
+      '<h3 class="d-h">무료 커트권 <span class="h-count">사용 가능 ' + avail.length + '매</span></h3>' +
+      (avail.length ? avail.map(couponRowHtml).join('') : '<p class="empty-line">사용 가능한 무료권이 없습니다.</p>') +
+      (used.length ? '<div class="coupon-used-list">' + used.map(couponRowHtml).join('') + '</div>' : '') +
+      '<button type="button" class="btn soft full" data-act="coupon-issue" data-testid="coupon-issue">' + ic('plus') + ' 무료권 1매 수동 발급</button>' +
+      '</section>';
+
+    /* 포인트 */
+    html += '<section class="d-sec">' +
+      '<h3 class="d-h">포인트 <span class="h-count">보유 ' + fmtNum(m.points) + 'P</span></h3>' +
+      '<div class="quick-row" role="group" aria-label="빠른 금액">' +
+        QUICK_AMOUNTS.map(function (v) { return '<button type="button" class="chip mono" data-act="quick" data-v="' + v + '" data-testid="quick-' + v + '">+' + fmtNum(v) + 'P</button>'; }).join('') +
+      '</div>' +
+      '<div class="pt-grid">' +
+        '<label class="field"><span class="f-l">금액 (P)</span><input id="point-amount" data-testid="point-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1000"></label>' +
+        '<label class="field"><span class="f-l">사유 메모</span><input id="point-note" data-testid="point-note" type="text" autocomplete="off" maxlength="40" placeholder="예: 염색 시술, 후기 보너스"></label>' +
+      '</div>' +
+      '<div class="act-row">' +
+        '<button type="button" class="btn key grow" data-act="point-add" data-testid="point-add">포인트 적립</button>' +
+        '<button type="button" class="btn soft grow" data-act="point-sub" data-testid="point-sub">포인트 차감</button>' +
+      '</div>' +
+      '<p class="err" id="point-err" data-testid="point-err" hidden></p>' +
+      '</section>';
+
+    /* 고객 정보 */
+    html += '<section class="d-sec">' +
+      '<h3 class="d-h">고객 정보</h3>' +
+      '<div class="fgrid">' +
+        '<label class="field"><span class="f-l">이름 *</span><input id="f-name" data-testid="field-name" type="text" maxlength="20" autocomplete="off" value="' + esc(m.name) + '"></label>' +
+        '<label class="field"><span class="f-l">전화번호</span><input id="f-phone" data-testid="field-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" value="' + esc(m.phone) + '"></label>' +
+        '<label class="field"><span class="f-l">회원번호</span><input id="f-no" data-testid="field-no" class="mono" type="text" maxlength="10" autocomplete="off" value="' + esc(m.no) + '"></label>' +
+        '<label class="field"><span class="f-l">담당 디자이너</span><span class="sel-wrap"><select id="f-designer" data-testid="field-designer">' + designerOptions(m.designer) + '</select><svg class="ic sel-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>' +
+        '<label class="field" id="f-designer-custom-wrap"' + (isCustomDesigner(m.designer) ? '' : ' hidden') + '><span class="f-l">디자이너 직접 입력</span><input id="f-designer-custom" data-testid="field-designer-custom" type="text" maxlength="20" autocomplete="off" value="' + esc(isCustomDesigner(m.designer) ? m.designer : '') + '"></label>' +
+        '<div class="field field-full"><span class="f-l">고객 태그</span>' +
+          '<div class="tag-row" role="radiogroup" aria-label="고객 태그">' +
+            TAGS.map(function (t) {
+              var on = t === m.tag;
+              return '<button type="button" class="tag-btn' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="tag" data-tag="' + esc(t) + '" data-testid="tag-' + esc(t) + '"><span class="tag ' + TAG_CLASS[t] + '"><i></i>' + esc(t) + '</span></button>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<label class="field field-full"><span class="f-l">시술 메모</span><textarea id="f-memo" data-testid="field-memo" rows="3" maxlength="300" placeholder="모발 상태, 약제·레시피, 선호 스타일">' + esc(m.memo) + '</textarea></label>' +
+      '</div>' +
+      '<p class="err" id="f-err" data-testid="f-err" hidden></p>' +
+      '<div class="act-row save-row"><span class="dirty-note" id="dirty-note"></span><button type="button" class="btn key" data-act="save-member" data-testid="save-member">저장</button></div>' +
+      '</section>';
+
+    /* 이력 */
+    html += '<section class="d-sec">' +
+      '<h3 class="d-h">방문·적립·시술 이력 <span class="h-count">' + hist.length + '건</span></h3>' +
+      (hist.length ? '<ul class="hist" data-testid="hist-list">' + hist.map(histRowHtml).join('') + '</ul>' : '<p class="empty-line">아직 기록이 없습니다.</p>') +
+      '</section>';
+
+    /* 삭제 */
+    html += '<div class="d-danger"><button type="button" class="btn danger-soft" data-act="delete-member" data-testid="delete-member">' + ic('trash') + ' 고객 삭제</button></div>';
+
+    html += '</div>';
+    detailEl.innerHTML = html;
+    if (prevId === m.id) detailEl.scrollTop = prevScroll; else detailEl.scrollTop = 0;
+    detailEl.classList.toggle('open', !!detailOpen);
+  }
+
+  /* ---------- 최근 활동 ---------- */
+  function logRowHtml(l) {
+    var meta = kindMeta(l.kind);
+    return '<div class="log-row" data-testid="log-row">' +
+      '<div class="lg-main">' +
+        '<div class="lg-top"><span class="lg-name">' + esc(l.memberName || '고객') + '</span>' + (l.memberNo ? '<span class="lg-no mono">' + esc(l.memberNo) + '</span>' : '') + '<span class="lg-label">' + esc(meta.label) + '</span></div>' +
+        (l.note ? '<p class="lg-note">' + esc(l.note) + '</p>' : '') +
+      '</div>' +
+      '<div class="lg-side"><span class="lg-delta mono ' + meta.tone + '">' + esc(logDelta(l)) + '</span><span class="lg-time mono">' + fmtDateTime(l.at) + '</span></div>' +
+      '</div>';
+  }
+  function renderLogs() {
+    var list = logsExpanded ? logs : logs.slice(0, LOG_PREVIEW);
+    $('#log-list').innerHTML = list.length ? list.map(logRowHtml).join('') : '<p class="empty-line" style="padding:14px 12px">아직 활동 기록이 없습니다.</p>';
+    var tg = $('#logs-toggle');
+    tg.hidden = logs.length <= LOG_PREVIEW;
+    tg.textContent = logsExpanded ? '접기' : '전체 보기 (' + logs.length + '건)';
+  }
+
+  /* ---------- 전체 렌더 ---------- */
+  function renderAll() {
+    renderStats();
+    renderCounts();
+    renderList();
+    renderDetail();
+    renderLogs();
+    freshCouponId = null;
+  }
+
+  /* ---------- 시트·락 ---------- */
+  function updateBodyLock() {
+    var locked = !!openModal || (isMobile() && detailOpen && !!memberById(selectedId));
+    document.body.classList.toggle('sheet-open', locked);
+  }
+
+  /* ---------- 확인 시트 ---------- */
+  function openConfirm(opts) {
+    confirmCtx = opts;
+    $('#confirm-title').textContent = opts.title;
+    $('#confirm-msg').textContent = opts.message;
+    var ok = $('#confirm-ok');
+    ok.textContent = opts.okLabel || '확인';
+    ok.classList.toggle('danger-fill', !!opts.danger);
+    ok.classList.toggle('key', !opts.danger);
+    $('#confirm-overlay').hidden = false;
+    openModal = 'confirm';
+    updateBodyLock();
+    setTimeout(function () { ok.focus(); }, 40);
+  }
+  function closeConfirm() {
+    confirmCtx = null;
+    $('#confirm-overlay').hidden = true;
+    if (openModal === 'confirm') openModal = null;
+    updateBodyLock();
+  }
+
+  /* ---------- 액션: 스탬프 ---------- */
+  function doStampAdd() {
+    var m = memberById(selectedId); if (!m) return;
+    var at = nowIso();
+    m.stamps += 1;
+    m.points += POINT_PER_STAMP;
+    addLog({ at: at, kind: 'stamp', memberId: m.id, memberName: m.name, memberNo: m.no });
+    if (m.stamps >= STAMP_MAX) {
+      m.stamps = 0;
+      m.rounds += 1;
+      var issued = { id: uid('c'), title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: at, status: 'available', usedAt: null, auto: true };
+      m.coupons.unshift(issued);
+      addLog({ at: at, kind: 'coupon-issued', memberId: m.id, memberName: m.name, memberNo: m.no, note: '스탬프 10개 달성 자동 발급' });
+      freshCouponId = issued.id;
+      persist();
+      renderAll();
+      toast('스탬프 10개 달성! 18,000원 커트 기본권 1매를 발급했습니다.');
+      return;
+    }
+    persist();
+    renderAll();
+    toast('스탬프를 적립했습니다. (' + m.stamps + '/10 · +200P)');
+  }
+
+  function doStampCancel() {
+    var m = memberById(selectedId); if (!m) return;
+    var at = nowIso();
+    if (m.stamps > 0) {
+      m.stamps -= 1;
+      var lost = Math.min(POINT_PER_STAMP, m.points);
+      m.points -= lost;
+      addLog({ at: at, kind: 'stamp-cancel', memberId: m.id, memberName: m.name, memberNo: m.no, note: '오입력 보정' });
+      persist();
+      renderAll();
+      toast('스탬프 1개를 취소했습니다. (' + m.stamps + '/10' + (lost ? ' · -' + lost + 'P' : '') + ')');
+      return;
+    }
+    if (m.rounds > 0) {
+      var auto = null;
+      for (var i = 0; i < m.coupons.length; i++) {
+        if (m.coupons[i].auto && m.coupons[i].status === 'available') { auto = m.coupons[i]; break; }
+      }
+      if (!auto) { toast('자동 발급된 무료권이 이미 사용되어 되돌릴 수 없습니다.'); return; }
+      m.coupons = m.coupons.filter(function (c) { return c.id !== auto.id; });
+      m.rounds -= 1;
+      m.stamps = STAMP_MAX - 1;
+      var lost2 = Math.min(POINT_PER_STAMP, m.points);
+      m.points -= lost2;
+      addLog({ at: at, kind: 'stamp-cancel', memberId: m.id, memberName: m.name, memberNo: m.no, note: '스탬프 10개 달성 취소 · 자동 발급 무료권 회수' });
+      persist();
+      renderAll();
+      toast('10개 달성을 되돌렸습니다. 스탬프 9/10 · 자동 발급 무료권 1매를 회수했습니다.');
+      return;
+    }
+    toast('취소할 스탬프가 없습니다.');
+  }
+
+  /* ---------- 액션: 포인트 ---------- */
+  function showErr(id, msg) {
+    var el = $('#' + id);
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function doPoint(dir) {
+    var m = memberById(selectedId); if (!m) return;
+    var amtEl = $('#point-amount'), noteEl = $('#point-note');
+    var raw = digits(amtEl.value);
+    var amount = parseInt(raw, 10);
+    if (!raw || !isFinite(amount) || amount <= 0) { showErr('point-err', '적립·차감할 포인트 금액을 숫자로 입력해 주세요.'); amtEl.focus(); return; }
+    if (amount > 1000000) { showErr('point-err', '한 번에 1,000,000P 이하로 입력해 주세요.'); amtEl.focus(); return; }
+    if (dir < 0 && amount > m.points) { showErr('point-err', '보유 포인트(' + fmtNum(m.points) + 'P)가 부족합니다.'); amtEl.focus(); return; }
+    var note = noteEl.value.trim().slice(0, 40);
+    var at = nowIso();
+    if (dir > 0) {
+      m.points += amount;
+      addLog({ at: at, kind: 'point-add', memberId: m.id, memberName: m.name, memberNo: m.no, amount: amount, note: note || '직접 적립' });
+    } else {
+      m.points -= amount;
+      addLog({ at: at, kind: 'point-use', memberId: m.id, memberName: m.name, memberNo: m.no, amount: amount, note: note || '직접 차감' });
+    }
+    persist();
+    renderAll();
+    toast(fmtNum(amount) + 'P를 ' + (dir > 0 ? '적립' : '차감') + '했습니다. (보유 ' + fmtNum(m.points) + 'P)');
+  }
+
+  /* ---------- 액션: 무료권 ---------- */
+  function askUseCoupon(couponId) {
+    var m = memberById(selectedId); if (!m) return;
+    var c = null;
+    for (var i = 0; i < m.coupons.length; i++) if (m.coupons[i].id === couponId) c = m.coupons[i];
+    if (!c || c.status !== 'available') return;
+    openConfirm({
+      title: '무료 커트권을 사용 완료로 바꿀까요?',
+      message: m.name + ' 고객의 ' + c.title + ' (' + fmtNum(c.value) + '원) 1매를 사용 처리합니다. 되돌릴 수 없습니다.',
+      okLabel: '사용 완료',
+      onOk: function () { useCoupon(couponId); }
+    });
+  }
+  function useCoupon(couponId) {
+    var m = memberById(selectedId); if (!m) return;
+    var c = null;
+    for (var i = 0; i < m.coupons.length; i++) if (m.coupons[i].id === couponId) c = m.coupons[i];
+    if (!c || c.status !== 'available') return;
+    c.status = 'used';
+    c.usedAt = nowIso();
+    addLog({ kind: 'coupon-used', memberId: m.id, memberName: m.name, memberNo: m.no, note: '커트 기본권 사용' });
+    persist();
+    renderAll();
+    toast(m.name + ' 고객의 무료 커트권을 사용 처리했습니다.');
+  }
+  function issueCoupon() {
+    var m = memberById(selectedId); if (!m) return;
+    var c = { id: uid('c'), title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: nowIso(), status: 'available', usedAt: null, auto: false };
+    m.coupons.unshift(c);
+    addLog({ kind: 'coupon-issued', memberId: m.id, memberName: m.name, memberNo: m.no, note: '수동 발급' });
+    freshCouponId = c.id;
+    persist();
+    renderAll();
+    toast('18,000원 커트 기본권 1매를 수동 발급했습니다.');
+  }
+
+  /* ---------- 액션: 정보 저장 ---------- */
+  function markDirty() {
+    var n = $('#dirty-note');
+    if (n) n.textContent = '저장하지 않은 변경사항';
+  }
+  function toggleCustom(wrapId, inputId, show) {
+    var w = $('#' + wrapId), i = $('#' + inputId);
+    if (!w) return;
+    w.hidden = !show;
+    if (show && i) setTimeout(function () { i.focus(); }, 30);
+  }
+  function saveMember() {
+    var m = memberById(selectedId); if (!m) return;
+    var nameEl = $('#f-name');
+    var name = nameEl.value.trim();
+    if (!name) { showErr('f-err', '이름을 입력해 주세요.'); nameEl.focus(); return; }
+    var phone = digits($('#f-phone').value);
+    var phoneFmt = phone ? fmtPhone(phone) : '';
+    var noRaw = $('#f-no').value.trim().toUpperCase();
+    var no = noRaw || m.no;
+    if (!/^BG-\d{3,6}$/.test(no)) { showErr('f-err', '회원번호는 BG-0001 형식으로 입력해 주세요.'); $('#f-no').focus(); return; }
+    var dup = members.filter(function (x) { return x.id !== m.id && x.no === no; })[0];
+    if (dup) { showErr('f-err', '이미 ' + dup.name + ' 고객이 사용 중인 회원번호입니다.'); $('#f-no').focus(); return; }
+    var sel = $('#f-designer').value;
+    var designer = sel === CUSTOM ? $('#f-designer-custom').value.trim() : sel;
+    if (sel === CUSTOM && !designer) { showErr('f-err', '담당 디자이너 이름을 입력해 주세요.'); $('#f-designer-custom').focus(); return; }
+    var tag = pendingTag || m.tag;
+    var memo = $('#f-memo').value.trim();
+    m.name = name; m.phone = phoneFmt; m.no = no; m.designer = designer; m.tag = tag; m.memo = memo;
+    logs.forEach(function (l) { if (l.memberId === m.id) { l.memberName = m.name; l.memberNo = m.no; } });
+    pendingTag = null;
+    persist();
+    renderAll();
+    toast('고객 정보를 저장했습니다.');
+  }
+
+  /* ---------- 액션: 삭제 ---------- */
+  function askDelete() {
+    var m = memberById(selectedId); if (!m) return;
+    openConfirm({
+      title: '고객을 삭제할까요?',
+      message: m.name + ' (' + m.no + ') 고객의 정보, 스탬프 ' + m.stamps + '개, 포인트 ' + fmtNum(m.points) + 'P, 사용 가능 무료권 ' + availableCouponCount(m) + '매가 모두 삭제됩니다. 되돌릴 수 없습니다.',
+      okLabel: '삭제',
+      danger: true,
+      onOk: function () { deleteMember(m.id); }
+    });
+  }
+  function deleteMember(id) {
+    var m = memberById(id); if (!m) return;
+    addLog({ kind: 'member-delete', memberId: m.id, memberName: m.name, memberNo: m.no, note: '고객 정보 삭제' });
+    members = members.filter(function (x) { return x.id !== id; });
+    if (selectedId === id) selectedId = null;
+    detailOpen = false;
+    if (!isMobile() && members.length) selectedId = members[0].id;
+    persist();
+    renderAll();
+    updateBodyLock();
+    toast(m.name + ' 고객을 삭제했습니다.');
+  }
+
+  /* ---------- 신규 고객 ---------- */
+  function updateNewTagButtons() {
+    $all('#new-tag-row .tag-btn').forEach(function (b) {
+      var on = b.getAttribute('data-newtag') === pendingNewTag;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+  function openNew() {
+    var form = $('#new-form');
+    form.reset();
+    pendingNewTag = '일반';
+    dupWarnPhone = '';
+    updateNewTagButtons();
+    $('#new-designer').value = DESIGNERS[0];
+    $('#new-designer-custom-wrap').hidden = true;
+    $('#new-err').hidden = true;
+    $('#new-err').textContent = '';
+    $('#new-no-preview').textContent = nextMemberNo();
+    $('#new-overlay').hidden = false;
+    openModal = 'new';
+    updateBodyLock();
+    setTimeout(function () { $('#new-name').focus(); }, 40);
+  }
+  function closeNew() {
+    $('#new-overlay').hidden = true;
+    if (openModal === 'new') openModal = null;
+    updateBodyLock();
+  }
+  function createMember(data) {
+    var no = nextMemberNo();
+    var m = { id: uid('m'), no: no, name: data.name, phone: data.phone, designer: data.designer, tag: data.tag, memo: data.memo, stamps: 0, rounds: 0, points: 0, coupons: [], createdAt: nowIso() };
+    members.push(m);
+    addLog({ kind: 'member-new', memberId: m.id, memberName: m.name, memberNo: m.no, note: '신규 고객 등록' + (m.designer ? ' · 담당 ' + m.designer : '') });
+    filter = 'all';
+    query = '';
+    $('#search').value = '';
+    $('#search-clear').hidden = true;
+    setFilterUI();
+    selectedId = m.id;
+    detailOpen = true;
+    persist();
+    renderAll();
+    updateBodyLock();
+    toast(m.name + ' 고객을 등록했습니다 (' + m.no + ').');
+  }
+  function submitNew() {
+    var nameEl = $('#new-name');
+    var name = nameEl.value.trim();
+    if (!name) { showErr('new-err', '이름을 입력해 주세요.'); nameEl.focus(); return; }
+    var phoneDigits = digits($('#new-phone').value);
+    var phone = phoneDigits ? fmtPhone(phoneDigits) : '';
+    if (phoneDigits) {
+      var dup = members.filter(function (x) { return digits(x.phone) === phoneDigits; })[0];
+      if (dup && dupWarnPhone !== phoneDigits) {
+        dupWarnPhone = phoneDigits;
+        showErr('new-err', '같은 번호로 등록된 고객이 있습니다: ' + dup.name + ' (' + dup.no + '). 그래도 등록하려면 ‘등록’을 한 번 더 눌러 주세요.');
+        return;
+      }
+    }
+    var sel = $('#new-designer').value;
+    var designer = sel === CUSTOM ? $('#new-designer-custom').value.trim() : sel;
+    if (sel === CUSTOM && !designer) { showErr('new-err', '담당 디자이너 이름을 입력해 주세요.'); $('#new-designer-custom').focus(); return; }
+    var memo = $('#new-memo').value.trim();
+    closeNew();
+    createMember({ name: name, phone: phone, designer: designer, tag: pendingNewTag, memo: memo });
+  }
+
+  /* ---------- CSV 내보내기 ---------- */
+  function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  function exportCsv() {
+    var header = ['회원번호', '이름', '전화번호', '담당 디자이너', '고객 태그', '스탬프(현재 라운드)', '완료 라운드', '보유 포인트', '사용 가능 무료권', '사용 완료 무료권', '시술 메모', '등록일'];
+    var sorted = members.slice().sort(function (a, b) { return String(a.no).localeCompare(String(b.no)); });
+    var rows = [header].concat(sorted.map(function (m) {
+      var avail = availableCouponCount(m);
+      var used = m.coupons.filter(function (c) { return c.status === 'used'; }).length;
+      return [m.no, m.name, m.phone, m.designer, m.tag, m.stamps, m.rounds, m.points, avail, used, m.memo, fmtDate(m.createdAt)];
+    }));
+    var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var ymd = kstTodayKey().replace(/-/g, '');
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'bomgyeol-crm-' + ymd + '.csv';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+    toast('고객 목록 CSV 파일을 내보냈습니다.');
+  }
+
+  /* ---------- 이벤트: 상세 패널 ---------- */
+  detailEl.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!t) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'back') { detailOpen = false; detailEl.classList.remove('open'); updateBodyLock(); return; }
+    if (act === 'stamp-add') { doStampAdd(); return; }
+    if (act === 'stamp-sub') { doStampCancel(); return; }
+    if (act === 'coupon-use') { askUseCoupon(t.getAttribute('data-id')); return; }
+    if (act === 'coupon-issue') { issueCoupon(); return; }
+    if (act === 'point-add') { doPoint(1); return; }
+    if (act === 'point-sub') { doPoint(-1); return; }
+    if (act === 'quick') { var a = $('#point-amount'); if (a) { a.value = t.getAttribute('data-v'); } var e = $('#point-err'); if (e) e.hidden = true; return; }
+    if (act === 'tag') {
+      pendingTag = t.getAttribute('data-tag');
+      $all('.tag-btn', detailEl).forEach(function (b) {
+        var on = b.getAttribute('data-tag') === pendingTag;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      markDirty();
+      return;
+    }
+    if (act === 'save-member') { saveMember(); return; }
+    if (act === 'delete-member') { askDelete(); return; }
+  });
+  detailEl.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'f-phone') { var p = fmtPhone(t.value); if (t.value !== p) t.value = p; markDirty(); }
+    else if (t.id === 'point-amount') { var d = digits(t.value).slice(0, 9); if (t.value !== d) t.value = d; var e = $('#point-err'); if (e) e.hidden = true; }
+    else if (t.id === 'point-note') { var e2 = $('#point-err'); if (e2) e2.hidden = true; }
+    else if (t.id.indexOf('f-') === 0) markDirty();
+  });
+  detailEl.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'f-designer') { toggleCustom('f-designer-custom-wrap', 'f-designer-custom', t.value === CUSTOM); markDirty(); }
+  });
+
+  /* ---------- 이벤트: 목록·검색·필터 ---------- */
+  listEl.addEventListener('click', function (ev) {
+    var row = ev.target.closest ? ev.target.closest('.m-row') : null;
+    if (!row) return;
+    selectedId = row.getAttribute('data-id');
+    detailOpen = true;
+    renderList();
+    renderDetail();
+    updateBodyLock();
+  });
+  $('#search').addEventListener('input', function () {
+    query = this.value;
+    $('#search-clear').hidden = !this.value;
+    renderList();
+  });
+  $('#search-clear').addEventListener('click', function () {
+    var s = $('#search');
+    s.value = ''; query = ''; this.hidden = true; renderList(); s.focus();
+  });
+  $all('.f-tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      filter = b.getAttribute('data-filter');
+      setFilterUI();
+      renderList();
+    });
+  });
+
+  /* ---------- 이벤트: 상단·활동 ---------- */
+  $('#open-new').addEventListener('click', openNew);
+  $('#export-csv').addEventListener('click', exportCsv);
+  $('#logs-toggle').addEventListener('click', function () { logsExpanded = !logsExpanded; renderLogs(); });
+
+  /* ---------- 이벤트: 확인 시트 ---------- */
+  $('#confirm-cancel').addEventListener('click', closeConfirm);
+  $('#confirm-overlay').addEventListener('click', function (ev) { if (ev.target === this) closeConfirm(); });
+  $('#confirm-ok').addEventListener('click', function () {
+    var ctx = confirmCtx;
+    closeConfirm();
+    if (ctx && ctx.onOk) ctx.onOk();
+  });
+
+  /* ---------- 이벤트: 신규 고객 모달 ---------- */
+  $('#new-close').addEventListener('click', closeNew);
+  $('#new-cancel').addEventListener('click', closeNew);
+  $('#new-overlay').addEventListener('click', function (ev) { if (ev.target === this) closeNew(); });
+  $('#new-form').addEventListener('submit', function (ev) { ev.preventDefault(); submitNew(); });
+  $('#new-overlay').addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'new-phone') { var p = fmtPhone(t.value); if (t.value !== p) t.value = p; }
+    if (t.id === 'new-name' || t.id === 'new-phone') dupWarnPhone = '';
+    $('#new-err').hidden = true;
+  });
+  $('#new-overlay').addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t && t.id === 'new-designer') toggleCustom('new-designer-custom-wrap', 'new-designer-custom', t.value === CUSTOM);
+  });
+  $('#new-tag-row').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-newtag]') : null;
+    if (!b) return;
+    pendingNewTag = b.getAttribute('data-newtag');
+    updateNewTagButtons();
+  });
+
+  /* ---------- 키보드 ---------- */
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (openModal === 'confirm') { closeConfirm(); return; }
+    if (openModal === 'new') { closeNew(); return; }
+    if (isMobile() && detailOpen) { detailOpen = false; detailEl.classList.remove('open'); updateBodyLock(); }
+  });
+
+  /* ---------- 반응형 전환 ---------- */
+  var mq = window.matchMedia('(max-width: 959px)');
+  var onMq = function () { if (!isMobile()) { detailEl.classList.remove('open'); } updateBodyLock(); };
+  if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+
+  /* ---------- 시작 ---------- */
+  setFilterUI();
+  renderAll();
+  updateBodyLock();
+})();
+</script>
+</body>
+</html>
