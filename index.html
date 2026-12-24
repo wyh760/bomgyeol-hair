@@ -1350,6 +1350,7 @@ window.APP_CONFIG = {
       }
       // 조회 폼의 휴대폰 번호를 채워 바로 새 비밀번호로 조회할 수 있게 합니다.
       $('#phoneInput').value = fmtPhone(phone);
+      $('#pinInput').value = '';
       showLookupMsg('');
       showMsgEl('#resetOk', '비밀번호를 변경했어요. 이제 새 비밀번호로 조회할 수 있어요.');
       $('#resetBtn').hidden = true;
