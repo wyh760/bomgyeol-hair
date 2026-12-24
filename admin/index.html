@@ -339,6 +339,17 @@ ul { margin: 0; padding: 0; list-style: none; }
 .h-count { font-size: 12px; font-weight: 600; color: var(--quiet); }
 .hint { font-size: 12px; color: var(--quiet); margin-top: 8px; line-height: 1.5; }
 .act-row { display: flex; gap: 8px; margin-top: 8px; }
+.pin-now {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--surface-2); border-radius: 14px; padding: 10px 14px;
+}
+.pin-now .f-l { font-size: 12.5px; }
+.pin-val {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 24px; font-weight: 700; letter-spacing: .14em; line-height: 1.2; color: var(--key-deep);
+}
+.pin-edit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 8px; }
+.pin-edit .btn { min-height: 44px; }
 
 .coupon { display: flex; align-items: center; gap: 10px; background: var(--coupon-bg); border-radius: 14px; padding: 10px 12px; margin-bottom: 6px; }
 .coupon.avail { flex-wrap: wrap; }
@@ -600,10 +611,11 @@ window.APP_CONFIG = {
       <h2 id="new-title">신규 고객 등록</h2>
       <button type="button" class="icon-btn" id="new-close" data-testid="new-close" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <p class="new-no">회원번호는 등록 후 자동으로 부여됩니다. 전화번호는 회원 앱의 멤버십 조회에 쓰입니다.</p>
+    <p class="new-no">회원번호는 등록 후 자동으로 부여됩니다. 전화번호와 PIN 4자리는 회원 앱의 멤버십 조회에 쓰입니다.</p>
     <form id="new-form" class="mform" novalidate>
       <label class="field"><span class="f-l">이름 *</span><input id="new-name" data-testid="new-name" type="text" maxlength="20" autocomplete="off" placeholder="고객 이름"></label>
       <label class="field"><span class="f-l">전화번호 *</span><input id="new-phone" data-testid="new-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000"></label>
+      <label class="field field-full"><span class="f-l">PIN 4자리 (미입력 시 휴대폰 뒤 4자리)</span><input id="new-pin" data-testid="new-pin" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="예: 1234"></label>
       <label class="field field-full"><span class="f-l">시술 메모</span><textarea id="new-memo" data-testid="new-memo" rows="3" maxlength="300" placeholder="모발 상태, 약제·레시피, 선호 스타일"></textarea></label>
       <p class="err field-full" id="new-err" data-testid="new-err" hidden></p>
       <div class="dlg-actions field-full">
@@ -760,11 +772,11 @@ window.APP_CONFIG = {
 
   function previewSeedData() {
     var m = [
-      { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', stamps: 8, points: 3400, memo: '자연 갈색 베이스. 8레벨 탈색 후 9NB 톤다운. 끝머리 건조 주의 — 홈케어 오일 권장.', created_at: '2026-08-12T11:00:00+09:00', updated_at: '2026-12-23T18:40:00+09:00' },
-      { id: '2b3c4d5e-0002-4000-8000-000000000002', name: '박민지', phone: '01091572048', stamps: 9, points: 4800, memo: '애쉬 브라운 컬러. 6% 비누컬 20분. 두피 민감 — 저자극 샴푸 사용.', created_at: '2026-05-08T14:30:00+09:00', updated_at: '2026-12-22T19:05:00+09:00' },
-      { id: '3c4d5e6f-0003-4000-8000-000000000003', name: '정수빈', phone: '01033486621', stamps: 5, points: 2600, memo: '클리닉 매달 1회. 염색 후 컬러 유지 어려워함 — 저자극 컬러 추천. 앞머리 잔머리 정리 포함.', created_at: '2026-03-21T12:00:00+09:00', updated_at: '2026-12-23T15:10:00+09:00' },
-      { id: '4d5e6f70-0004-4000-8000-000000000004', name: '이지훈', phone: '01077021935', stamps: 3, points: 600, memo: '남성 커트. 옆뒤 2블록 컷 후 다운펌. 정수리 볼륨 꼭 살리기.', created_at: '2026-11-10T10:30:00+09:00', updated_at: '2026-12-21T14:20:00+09:00' },
-      { id: '5e6f7081-0005-4000-8000-000000000005', name: '최현우', phone: '01040268890', stamps: 2, points: 1200, memo: '학생 할인 적용. 커트만, 앞머리 시스루. 시험 기간엔 늦은 시간 예약 선호.', created_at: '2026-04-02T16:00:00+09:00', updated_at: '2026-12-20T11:30:00+09:00' }
+      { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', pin: '7316', stamps: 8, points: 3400, memo: '자연 갈색 베이스. 8레벨 탈색 후 9NB 톤다운. 끝머리 건조 주의 — 홈케어 오일 권장.', created_at: '2026-08-12T11:00:00+09:00', updated_at: '2026-12-23T18:40:00+09:00' },
+      { id: '2b3c4d5e-0002-4000-8000-000000000002', name: '박민지', phone: '01091572048', pin: '2048', stamps: 9, points: 4800, memo: '애쉬 브라운 컬러. 6% 비누컬 20분. 두피 민감 — 저자극 샴푸 사용.', created_at: '2026-05-08T14:30:00+09:00', updated_at: '2026-12-22T19:05:00+09:00' },
+      { id: '3c4d5e6f-0003-4000-8000-000000000003', name: '정수빈', phone: '01033486621', pin: '6621', stamps: 5, points: 2600, memo: '클리닉 매달 1회. 염색 후 컬러 유지 어려워함 — 저자극 컬러 추천. 앞머리 잔머리 정리 포함.', created_at: '2026-03-21T12:00:00+09:00', updated_at: '2026-12-23T15:10:00+09:00' },
+      { id: '4d5e6f70-0004-4000-8000-000000000004', name: '이지훈', phone: '01077021935', pin: '1935', stamps: 3, points: 600, memo: '남성 커트. 옆뒤 2블록 컷 후 다운펌. 정수리 볼륨 꼭 살리기.', created_at: '2026-11-10T10:30:00+09:00', updated_at: '2026-12-21T14:20:00+09:00' },
+      { id: '5e6f7081-0005-4000-8000-000000000005', name: '최현우', phone: '01040268890', pin: '8890', stamps: 2, points: 1200, memo: '학생 할인 적용. 커트만, 앞머리 시스루. 시험 기간엔 늦은 시간 예약 선호.', created_at: '2026-04-02T16:00:00+09:00', updated_at: '2026-12-20T11:30:00+09:00' }
     ];
     var c = [
       { id: 'c0000001-0001-4000-8000-000000000001', member_id: m[0].id, title: COUPON_TITLE, amount: COUPON_AMOUNT, status: 'available', issued_at: '2026-10-18T15:20:00+09:00', used_at: null },
@@ -805,6 +817,12 @@ window.APP_CONFIG = {
     return { members: m, coupons: c, history: h };
   }
 
+  function pinOf(m) {
+    var p = String(m && m.pin != null ? m.pin : '');
+    if (/^\d{4}$/.test(p)) return p;
+    return String((m && m.phone) || '').replace(/\D/g, '').slice(-4);
+  }
+
   function ensureLocalLoaded() {
     if (localLoaded) return;
     localLoaded = true;
@@ -815,6 +833,10 @@ window.APP_CONFIG = {
         members = Array.isArray(pm) ? pm : [];
         coupons = Array.isArray(pc) ? pc : [];
         history = Array.isArray(ph) ? ph : [];
+        // 예전 저장 데이터에 PIN 이 없으면 휴대폰 번호 뒤 4자리로 채워 줍니다.
+        var fixed = false;
+        members.forEach(function (m) { if (!/^\d{4}$/.test(String(m.pin || ''))) { m.pin = pinOf(m); fixed = true; } });
+        if (fixed) saveLocal();
         return;
       }
     } catch (e) {}
@@ -897,14 +919,26 @@ window.APP_CONFIG = {
     saveLocal();
     return { coupon_id: c.id };
   }
-  function localCreateMember(name, phone, memo) {
+  function localCreateMember(name, phone, memo, pin) {
     for (var i = 0; i < members.length; i++) if (normalizePhone(members[i].phone) === phone) throw new Error('이미 같은 번호로 등록된 회원이 있습니다.');
+    var pinVal = String(pin == null ? '' : pin).trim();
+    if (pinVal !== '' && !/^\d{4}$/.test(pinVal)) throw new Error('PIN은 숫자 4자리로 입력해 주세요.');
+    if (pinVal === '') pinVal = phone.slice(-4);
     var id = uuid();
-    var m = { id: id, name: name, phone: phone, stamps: 0, points: 0, memo: memo || '', created_at: nowIso(), updated_at: nowIso() };
+    var m = { id: id, name: name, phone: phone, pin: pinVal, stamps: 0, points: 0, memo: memo || '', created_at: nowIso(), updated_at: nowIso() };
     members.push(m);
     history.unshift({ id: uid('h'), member_id: id, type: 'member_create', stamp_delta: 0, point_delta: 0, note: '신규 회원 등록', created_at: nowIso() });
     saveLocal();
     return { member: m };
+  }
+  function localUpdatePin(id, pin) {
+    var m = memberById(id); if (!m) throw new Error('회원을 찾을 수 없습니다.');
+    var v = String(pin == null ? '' : pin).trim();
+    if (!/^\d{4}$/.test(v)) throw new Error('PIN은 숫자 4자리로 입력해 주세요.');
+    m.pin = v;
+    m.updated_at = nowIso();
+    saveLocal();
+    return { pin: v };
   }
   function localUpdateMember(id, patch) {
     var m = memberById(id); if (!m) throw new Error('회원을 찾을 수 없습니다.');
@@ -1173,6 +1207,18 @@ window.APP_CONFIG = {
       '</div>' +
       '<p class="err" id="f-err" data-testid="f-err" hidden></p>' +
       '<div class="act-row save-row"><span class="dirty-note" id="dirty-note"></span><button type="button" class="btn key" data-act="save-member" data-testid="save-member">저장</button></div>' +
+      '</section>';
+
+    /* 손님 조회 PIN */
+    html += '<section class="d-sec" data-testid="pin-section">' +
+      '<h3 class="d-h">손님 조회 PIN <span class="h-count">4자리 숫자</span></h3>' +
+      '<div class="pin-now"><span class="f-l">현재 PIN</span><strong class="pin-val" data-testid="d-pin">' + esc(pinOf(m)) + '</strong></div>' +
+      '<div class="pin-edit">' +
+        '<label class="field"><span class="f-l">새 PIN 4자리</span><input id="pin-new" data-testid="pin-new" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="새로 바꿀 4자리"></label>' +
+        '<button type="button" class="btn key" data-act="pin-update" data-testid="pin-update">PIN 변경</button>' +
+      '</div>' +
+      '<p class="err" id="pin-err" data-testid="pin-err" hidden></p>' +
+      '<p class="hint">손님이 회원 멤버십 앱에서 휴대폰 번호와 함께 입력하는 PIN이에요. 바꾸면 새 PIN으로만 조회됩니다.</p>' +
       '</section>';
 
     /* 이력 */
@@ -1512,6 +1558,30 @@ window.APP_CONFIG = {
     }).then(function () { setBusy(false); });
   }
 
+  /* ---------- 액션: 손님 조회 PIN 변경 ---------- */
+  function updatePin() {
+    var m = memberById(selectedId); if (!m || busy) return;
+    var el = $('#pin-new');
+    var pin = digits(el.value);
+    hideErr('pin-err');
+    if (!/^\d{4}$/.test(pin)) { showErr('pin-err', 'PIN은 숫자 4자리로 입력해 주세요.'); el.focus(); return; }
+    setBusy(true);
+    var job;
+    if (dbMode) {
+      job = dbClient.rpc('admin_update_pin', { p_member_id: m.id, p_pin: pin }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    } else {
+      job = Promise.resolve().then(function () { return localUpdatePin(m.id, pin); });
+    }
+    job.then(refresh).then(function () {
+      toast(m.name + ' 고객의 조회 PIN을 변경했습니다.');
+    }).catch(function (e) {
+      showErr('pin-err', errMsg(e));
+    }).then(function () { setBusy(false); });
+  }
+
   /* ---------- 액션: 고객 삭제 ---------- */
   function askDelete() {
     var m = memberById(selectedId); if (!m) return;
@@ -1563,18 +1633,20 @@ window.APP_CONFIG = {
     if (!name) { showErr('new-err', '이름을 입력해 주세요.'); nameEl.focus(); return; }
     var phone = normalizePhone($('#new-phone').value);
     if (!/^\d{10,11}$/.test(phone)) { showErr('new-err', '전화번호를 정확히 입력해 주세요. (예: 010-1234-5678)'); $('#new-phone').focus(); return; }
+    var pinRaw = digits($('#new-pin').value);
+    if (pinRaw !== '' && !/^\d{4}$/.test(pinRaw)) { showErr('new-err', 'PIN은 숫자 4자리로 입력해 주세요. (비워두면 휴대폰 번호 뒤 4자리)'); $('#new-pin').focus(); return; }
     var memo = $('#new-memo').value.trim();
     setBusy(true);
     var btn = $('#new-submit');
     btn.disabled = true; btn.textContent = '등록 중…';
     var job;
     if (dbMode) {
-      job = dbClient.rpc('admin_create_member', { p_name: name, p_phone: phone, p_memo: memo }).then(function (r) {
+      job = dbClient.rpc('admin_create_member', { p_name: name, p_phone: phone, p_memo: memo, p_pin: pinRaw || null }).then(function (r) {
         if (r.error) throw r.error;
         return r.data;
       });
     } else {
-      job = Promise.resolve().then(function () { return localCreateMember(name, phone, memo); });
+      job = Promise.resolve().then(function () { return localCreateMember(name, phone, memo, pinRaw); });
     }
     job.then(function (res) {
       var newId = res && res.member && res.member.id;
@@ -1642,6 +1714,7 @@ window.APP_CONFIG = {
       return;
     }
     if (act === 'save-member') { saveMember(); return; }
+    if (act === 'pin-update') { updatePin(); return; }
     if (act === 'delete-member') { askDelete(); return; }
   });
   detailEl.addEventListener('input', function (ev) {
@@ -1649,6 +1722,7 @@ window.APP_CONFIG = {
     if (!t || !t.id) return;
     if (t.id === 'f-phone') { var p = fmtPhone(t.value); if (t.value !== p) t.value = p; markDirty(); }
     else if (t.id === 'point-amount') { var d = digits(t.value).slice(0, 9); if (t.value !== d) t.value = d; hideErr('point-err'); }
+    else if (t.id === 'pin-new') { var pn = digits(t.value).slice(0, 4); if (t.value !== pn) t.value = pn; hideErr('pin-err'); }
     else if (t.id === 'point-note') { hideErr('point-err'); }
     else if (t.id.indexOf('f-') === 0) markDirty();
   });
@@ -1703,6 +1777,7 @@ window.APP_CONFIG = {
     var t = ev.target;
     if (!t || !t.id) return;
     if (t.id === 'new-phone') { var p = fmtPhone(t.value); if (t.value !== p) t.value = p; }
+    if (t.id === 'new-pin') { var pn = digits(t.value).slice(0, 4); if (t.value !== pn) t.value = pn; }
     hideErr('new-err');
   });
 
