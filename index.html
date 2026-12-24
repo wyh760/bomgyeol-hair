@@ -446,7 +446,7 @@ input { font: inherit; color: var(--text); }
 }
 .foot-note { font-size: 12px; color: var(--quiet); opacity: .9; }
 
-/* ---------- 아이디·PIN 찾기 시트 ---------- */
+/* ---------- 아이디·비밀번호 찾기 시트 ---------- */
 body.modal-open { overflow: hidden; }
 .overlay {
   position: fixed; inset: 0; z-index: 100; background: rgb(24 12 6 / .48);
@@ -471,12 +471,34 @@ body.modal-open { overflow: hidden; }
   display: grid; place-items: center; border-radius: 999px; color: var(--quiet);
 }
 .icon-btn:hover { background: var(--surface-2); }
-.find-list { margin: 14px 0 0; display: grid; gap: 10px; }
-.find-item { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; }
-.find-item dt { font-size: 12.5px; font-weight: 700; color: var(--key-deep); line-height: 1.4; }
-.find-item dd { margin: 3px 0 0; font-size: 14px; color: var(--text); line-height: 1.55; }
-.find-item strong { font-weight: 800; }
-.dlg-actions { margin-top: 16px; }
+.find-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
+.find-tab {
+  min-height: 44px; border-radius: 11px; font-size: 14.5px; font-weight: 700; color: var(--quiet);
+  transition: background .15s ease, color .15s ease;
+}
+.find-tab[aria-selected="true"] { background: var(--surface); color: var(--key-deep); box-shadow: 0 2px 8px rgb(120 70 40 / .12); }
+.find-panel { margin-top: 14px; display: grid; gap: 6px; }
+.find-lead { font-size: 13.5px; color: var(--quiet); line-height: 1.55; margin-bottom: 6px; }
+.find-lead strong { color: var(--text); font-weight: 700; }
+.field-l { font-size: 12.5px; font-weight: 700; color: var(--key-deep); margin-top: 4px; }
+.find-input {
+  width: 100%; height: 50px; padding: 0 14px;
+  border: 1.5px solid transparent; border-radius: 13px;
+  background: var(--surface-2);
+  font-size: 15.5px; font-weight: 500; outline: none;
+  appearance: none; -webkit-appearance: none;
+}
+.find-input::placeholder { color: var(--quiet); font-size: 14px; opacity: .9; }
+.find-input:focus { border-color: var(--key); box-shadow: 0 0 0 3px rgb(154 82 56 / .16); }
+.find-rule { font-size: 12.5px; color: var(--quiet); line-height: 1.5; margin-top: 2px; }
+.find-rule strong { color: var(--text); font-weight: 700; }
+.find-result { margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: var(--sage-soft); color: var(--sage-deep); }
+.find-result-label { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+.find-result ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.find-result li { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 18px; font-weight: 700; letter-spacing: .01em; }
+.find-success { font-size: 13.5px; font-weight: 700; line-height: 1.5; padding: 10px 12px; border-radius: 12px; background: var(--sage-soft); color: var(--sage-deep); }
+.find-panel .form-msg { margin-top: 4px; }
+.find-panel .dlg-ok { margin-top: 10px; }
 .dlg-ok {
   width: 100%; min-height: 50px; border-radius: 14px;
   background: var(--key); color: var(--on-key); font-size: 15.5px; font-weight: 700;
@@ -484,6 +506,7 @@ body.modal-open { overflow: hidden; }
 }
 .dlg-ok:hover { background: var(--key-deep); }
 .dlg-ok:active { transform: scale(.98); }
+.dlg-ok:disabled { opacity: .55; }
 
 /* ---------- 토스트 ---------- */
 .toast {
@@ -557,19 +580,19 @@ window.APP_CONFIG = {
       <div class="phone-row">
         <input class="lookup-input" id="phoneInput" data-testid="phone-input" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="휴대폰 번호 (010-0000-0000)">
       </div>
-      <label class="sr-only" for="pinInput">PIN 4자리</label>
+      <label class="sr-only" for="pinInput">비밀번호 (6자리 이상)</label>
       <div class="pin-row">
         <div class="pin-box">
           <span class="pin-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.2" fill="currentColor" stroke="none"/></svg></span>
-          <input id="pinInput" data-testid="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-describedby="pinHint">
+          <input id="pinInput" data-testid="pin-input" type="password" maxlength="32" autocomplete="off" placeholder="비밀번호 (6자리 이상)" aria-describedby="pinHint">
         </div>
         <button type="submit" class="lookup-btn" id="lookupBtn" data-testid="lookup-btn">조회하기</button>
       </div>
-      <p class="lookup-hint" id="pinHint">PIN은 <strong>숫자 4자리</strong>예요. 처음에는 <strong>휴대폰 번호 뒤 4자리</strong>가 기본 PIN이고, 매장에서 새 4자리로 바꿀 수 있어요.</p>
+      <p class="lookup-hint" id="pinHint">비밀번호는 <strong>6자리 이상</strong>(영문·숫자·특수문자)이에요. 처음에는 <strong>휴대폰 번호 뒤 6자리</strong>가 기본 비밀번호이고, 앱에서 직접 바꿀 수 있어요.</p>
       <p class="form-msg" id="lookupMsg" data-testid="lookup-msg" role="alert" hidden></p>
-      <p class="lookup-hint" id="previewHint" data-testid="preview-hint" hidden>미리보기 체험 번호 <strong>010-2845-7316</strong> (김*연) · <strong>010-9157-2048</strong> (박*지) — PIN은 각 번호 뒤 4자리</p>
+      <p class="lookup-hint" id="previewHint" data-testid="preview-hint" hidden>미리보기 체험 번호 <strong>010-2845-7316</strong> (김*연) · <strong>010-9157-2048</strong> (박*지) — 기본 비밀번호는 각 번호 뒤 6자리</p>
       <div class="lookup-help">
-        <button type="button" class="find-btn" id="findBtn" data-testid="find-btn" aria-haspopup="dialog" aria-controls="findOverlay" aria-expanded="false">아이디·PIN을 잊으셨나요?</button>
+        <button type="button" class="find-btn" id="findBtn" data-testid="find-btn" aria-haspopup="dialog" aria-controls="findOverlay" aria-expanded="false">아이디·비밀번호를 잊으셨나요?</button>
       </div>
     </form>
   </section>
@@ -668,8 +691,8 @@ window.APP_CONFIG = {
     <div class="notfound-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/><path d="M8.5 11h5"/></svg>
     </div>
-    <h2>등록된 정보가 없거나 PIN 4자리가 맞지 않아요</h2>
-    <p>휴대폰 번호와 PIN 4자리를 다시 확인해 주세요.<br>PIN을 잊으셨다면 <strong>‘아이디·PIN을 잊으셨나요?’</strong>를 눌러 확인해요.<br>처음 방문이시라면 매장 직원에게 회원 등록을 요청해 주세요.</p>
+    <h2>등록된 정보가 없거나 비밀번호가 맞지 않아요</h2>
+    <p>휴대폰 번호와 비밀번호를 다시 확인해 주세요.<br>비밀번호를 잊으셨다면 <strong>‘아이디·비밀번호를 잊으셨나요?’</strong>를 눌러 재설정해요.<br>처음 방문이시라면 매장 직원에게 회원 등록을 요청해 주세요.</p>
   </section>
 
   <footer class="foot">
@@ -681,29 +704,42 @@ window.APP_CONFIG = {
 <div class="overlay" id="findOverlay" data-testid="find-overlay" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="findTitle" aria-describedby="findDesc">
     <div class="dlg-head">
-      <h2 id="findTitle">아이디·PIN 찾기</h2>
+      <h2 id="findTitle">아이디·비밀번호 찾기</h2>
       <button type="button" class="icon-btn" id="findClose" data-testid="find-close" aria-label="닫기">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <p class="sr-only" id="findDesc">아이디와 PIN 안내</p>
-    <dl class="find-list">
-      <div class="find-item">
-        <dt>아이디</dt>
-        <dd>가입하신 <strong>휴대폰 번호</strong>가 아이디예요. 조회할 때 휴대폰 번호를 그대로 입력해 주세요.</dd>
-      </div>
-      <div class="find-item">
-        <dt>기본 PIN</dt>
-        <dd>따로 바꾸지 않으셨다면 <strong>휴대폰 번호 뒤 4자리</strong>가 기본 PIN이에요.</dd>
-      </div>
-      <div class="find-item">
-        <dt>PIN을 잊었거나 바꾸고 싶다면</dt>
-        <dd>매장에 방문하시거나 사장님께 <strong>성함과 연락처</strong>를 말씀해 주세요. 사장님이 CRM에서 바로 PIN을 확인하거나 새 4자리로 다시 설정해 드려요.</dd>
-      </div>
-    </dl>
-    <div class="dlg-actions">
-      <button type="button" class="dlg-ok" id="findOk" data-testid="find-ok">확인</button>
+    <p class="sr-only" id="findDesc">가입한 이름으로 아이디(휴대폰 번호)를 찾거나, 이름과 휴대폰 번호로 비밀번호를 재설정할 수 있어요.</p>
+    <div class="find-tabs" role="tablist" aria-label="찾기 종류">
+      <button type="button" class="find-tab" id="tabFindId" data-testid="tab-find-id" role="tab" aria-selected="true" aria-controls="panelFindId">아이디 찾기</button>
+      <button type="button" class="find-tab" id="tabResetPin" data-testid="tab-reset-pin" role="tab" aria-selected="false" aria-controls="panelResetPin" tabindex="-1">비밀번호 재설정</button>
     </div>
+
+    <form class="find-panel" id="panelFindId" data-testid="panel-find-id" role="tabpanel" aria-labelledby="tabFindId" novalidate>
+      <p class="find-lead">가입하신 <strong>이름</strong>을 입력하면 등록된 휴대폰 번호(아이디)를 알려 드려요.</p>
+      <label class="field-l" for="findIdName">이름</label>
+      <input class="find-input" id="findIdName" data-testid="find-id-name" type="text" maxlength="40" autocomplete="name" placeholder="예: 홍길동">
+      <p class="form-msg" id="findIdMsg" data-testid="find-id-msg" role="alert" hidden></p>
+      <div class="find-result" id="findIdResult" data-testid="find-id-result" role="status" hidden></div>
+      <button type="submit" class="dlg-ok" id="findIdBtn" data-testid="find-id-btn">아이디 찾기</button>
+    </form>
+
+    <form class="find-panel" id="panelResetPin" data-testid="panel-reset-pin" role="tabpanel" aria-labelledby="tabResetPin" novalidate hidden>
+      <p class="find-lead">가입하신 <strong>이름</strong>과 <strong>휴대폰 번호</strong>가 일치하면 새 비밀번호로 바꿀 수 있어요.</p>
+      <label class="field-l" for="resetName">이름</label>
+      <input class="find-input" id="resetName" data-testid="reset-name" type="text" maxlength="40" autocomplete="name" placeholder="예: 홍길동">
+      <label class="field-l" for="resetPhone">휴대폰 번호</label>
+      <input class="find-input" id="resetPhone" data-testid="reset-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="010-0000-0000">
+      <label class="field-l" for="resetPin">새 비밀번호</label>
+      <input class="find-input" id="resetPin" data-testid="reset-pin" type="password" maxlength="32" autocomplete="new-password" placeholder="6자리 이상 (영문·숫자·특수문자)">
+      <label class="field-l" for="resetPin2">새 비밀번호 확인</label>
+      <input class="find-input" id="resetPin2" data-testid="reset-pin2" type="password" maxlength="32" autocomplete="new-password" placeholder="한 번 더 입력">
+      <p class="find-rule">6자리 이상(최대 32자), 공백 없이 <strong>영문·숫자·특수문자</strong>를 자유롭게 조합해 정할 수 있어요.</p>
+      <p class="form-msg" id="resetMsg" data-testid="reset-msg" role="alert" hidden></p>
+      <p class="find-success" id="resetOk" data-testid="reset-ok" role="status" hidden></p>
+      <button type="submit" class="dlg-ok" id="resetBtn" data-testid="reset-btn">비밀번호 변경</button>
+      <button type="button" class="dlg-ok" id="resetDone" data-testid="reset-done" hidden>새 비밀번호로 조회하기</button>
+    </form>
   </div>
 </div>
 
@@ -794,11 +830,11 @@ window.APP_CONFIG = {
   /* ---------- 미리보기(로컬) 샘플 데이터 — 실DB 모드에서는 쓰지 않습니다 ---------- */
   function previewSeed() {
     var members = [
-      { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', pin: '7316', stamps: 8, points: 3400, created_at: '2026-08-12T11:00:00+09:00' },
-      { id: '2b3c4d5e-0002-4000-8000-000000000002', name: '박민지', phone: '01091572048', pin: '2048', stamps: 9, points: 4800, created_at: '2026-05-08T14:30:00+09:00' },
-      { id: '3c4d5e6f-0003-4000-8000-000000000003', name: '정수빈', phone: '01033486621', pin: '6621', stamps: 5, points: 2600, created_at: '2026-03-21T12:00:00+09:00' },
-      { id: '4d5e6f70-0004-4000-8000-000000000004', name: '이지훈', phone: '01077021935', pin: '1935', stamps: 3, points: 600, created_at: '2026-11-10T10:30:00+09:00' },
-      { id: '5e6f7081-0005-4000-8000-000000000005', name: '최현우', phone: '01040268890', pin: '8890', stamps: 2, points: 1200, created_at: '2026-04-02T16:00:00+09:00' }
+      { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', pin: '457316', stamps: 8, points: 3400, created_at: '2026-08-12T11:00:00+09:00' },
+      { id: '2b3c4d5e-0002-4000-8000-000000000002', name: '박민지', phone: '01091572048', pin: '572048', stamps: 9, points: 4800, created_at: '2026-05-08T14:30:00+09:00' },
+      { id: '3c4d5e6f-0003-4000-8000-000000000003', name: '정수빈', phone: '01033486621', pin: '486621', stamps: 5, points: 2600, created_at: '2026-03-21T12:00:00+09:00' },
+      { id: '4d5e6f70-0004-4000-8000-000000000004', name: '이지훈', phone: '01077021935', pin: '021935', stamps: 3, points: 600, created_at: '2026-11-10T10:30:00+09:00' },
+      { id: '5e6f7081-0005-4000-8000-000000000005', name: '최현우', phone: '01040268890', pin: '268890', stamps: 2, points: 1200, created_at: '2026-04-02T16:00:00+09:00' }
     ];
     var coupons = [
       { id: 'c1', member_id: members[0].id, title: DEFAULT_COUPON_TITLE, amount: COUPON_VALUE, status: 'available', issued_at: '2026-10-18T15:20:00+09:00', used_at: null },
@@ -839,12 +875,63 @@ window.APP_CONFIG = {
     return { members: members, coupons: coupons, history: history };
   }
 
+  // 미리보기 모드에서도 비밀번호 재설정이 바로 반영되도록 한 번 만든 시드 데이터를 계속 씁니다.
+  var previewData = null;
+  function getPreviewData() {
+    if (!previewData) previewData = previewSeed();
+    return previewData;
+  }
+
+  // 비밀번호 규칙 (SQL 함수와 동일)
+  //   · 새 비밀번호: 6자리 이상 32자 이하, 공백 없는 출력 가능 ASCII (영문·숫자·특수문자)
+  //   · 조회 시에는 기존 4자리 숫자 비밀번호도 허용
+  var NEW_PIN_RE = /^[\x21-\x7E]{6,32}$/;
+  var LOOKUP_PIN_RE = /^[\x21-\x7E]{4,32}$/;
+  var RESET_PIN_MSG = '비밀번호는 6자리 이상, 공백 없이 영문·숫자·특수문자로 입력해 주세요.';
+
+  function maskPhone(rawPhone) {
+    var d = normalizePhone(rawPhone);
+    if (d.length === 11) return d.slice(0, 3) + '-****-' + d.slice(7);
+    if (d.length === 10) return d.slice(0, 3) + '-***-' + d.slice(6);
+    return d;
+  }
+
+  // SQL 함수 find_member_id(p_name) 과 같은 모양의 결과를 돌려줍니다(미리보기 전용).
+  function previewFindId(rawName) {
+    var name = String(rawName == null ? '' : rawName).trim();
+    if (!name) return { found: false, phones: [] };
+    var members = getPreviewData().members;
+    var phones = [];
+    for (var i = 0; i < members.length; i++) {
+      if (String(members[i].name || '').trim() === name) phones.push(maskPhone(members[i].phone));
+    }
+    return { found: phones.length > 0, phones: phones };
+  }
+
+  // SQL 함수 reset_member_pin(p_phone, p_name, p_new_pin) 과 같은 규칙입니다(미리보기 전용).
+  function previewResetPin(rawPhone, rawName, rawNewPin) {
+    var phone = normalizePhone(rawPhone);
+    var name = String(rawName == null ? '' : rawName).trim();
+    var pin = String(rawNewPin == null ? '' : rawNewPin).trim();
+    if (!/^\d{10,11}$/.test(phone)) return { ok: false, message: '휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)' };
+    if (!name) return { ok: false, message: '이름을 입력해 주세요.' };
+    if (!NEW_PIN_RE.test(pin)) return { ok: false, message: RESET_PIN_MSG };
+    var members = getPreviewData().members;
+    for (var i = 0; i < members.length; i++) {
+      if (normalizePhone(members[i].phone) === phone && String(members[i].name || '').trim() === name) {
+        members[i].pin = pin;
+        return { ok: true };
+      }
+    }
+    return { ok: false, message: '이름과 휴대폰 번호가 일치하는 회원을 찾을 수 없어요.' };
+  }
+
   // SQL 함수 lookup_member_by_phone(p_phone, p_pin) 과 똑같은 모양의 결과를 돌려줍니다(미리보기 전용).
   function previewLookup(rawPhone, rawPin) {
     var phone = normalizePhone(rawPhone);
     var pin = String(rawPin == null ? '' : rawPin).trim();
-    if (!/^\d{10,11}$/.test(phone) || !/^\d{4}$/.test(pin)) return { found: false };
-    var seed = previewSeed();
+    if (!/^\d{10,11}$/.test(phone) || !LOOKUP_PIN_RE.test(pin)) return { found: false };
+    var seed = getPreviewData();
     var m = null;
     for (var i = 0; i < seed.members.length; i++) if (seed.members[i].phone === phone && seed.members[i].pin === pin) { m = seed.members[i]; break; }
     if (!m) return { found: false };
@@ -1081,15 +1168,15 @@ window.APP_CONFIG = {
     opts = opts || {};
     if (looking) return Promise.resolve();
     var phone = normalizePhone(rawPhone);
-    var pin = digits(rawPin);
+    var pin = String(rawPin == null ? '' : rawPin).trim();
     showLookupMsg('');
     if (!/^\d{10,11}$/.test(phone)) {
       showLookupMsg('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
       if (!opts.silent) { var inp = $('#phoneInput'); inp.focus(); }
       return Promise.resolve();
     }
-    if (!/^\d{4}$/.test(pin)) {
-      showLookupMsg('PIN은 숫자 4자리로 입력해 주세요.');
+    if (!LOOKUP_PIN_RE.test(pin)) {
+      showLookupMsg('비밀번호를 정확히 입력해 주세요. (영문·숫자·특수문자, 6자리 이상)');
       if (!opts.silent) { var pinInp = $('#pinInput'); pinInp.focus(); }
       return Promise.resolve();
     }
@@ -1130,14 +1217,63 @@ window.APP_CONFIG = {
     });
   }
 
-  /* ---------- 아이디·PIN 찾기 시트 ---------- */
+  /* ---------- 아이디·비밀번호 찾기 시트 ---------- */
   var findOpen = false;
+  var findBusy = false;
+  var findTab = 'id';
+
+  function rpcCall(fn, params) {
+    return getClient().then(function (client) {
+      return client.rpc(fn, params);
+    }).then(function (res) {
+      if (res.error) throw res.error;
+      var data = res.data;
+      if (typeof data === 'string') data = JSON.parse(data);
+      return data || {};
+    });
+  }
+  function delayResult(value) {
+    return new Promise(function (resolve) {
+      setTimeout(function () { resolve(value); }, reduceMotion ? 0 : 140);
+    });
+  }
+  function showMsgEl(sel, text) {
+    var el = $(sel);
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
+  function showFindIdError(text) {
+    showMsgEl('#findIdMsg', text);
+    if (text) $('#findIdResult').hidden = true;
+  }
+  function resetResetMessages() {
+    showMsgEl('#resetMsg', '');
+    showMsgEl('#resetOk', '');
+    $('#resetDone').hidden = true;
+    $('#resetBtn').hidden = false;
+  }
+
+  function setFindTab(name) {
+    findTab = name === 'reset' ? 'reset' : 'id';
+    var isId = findTab === 'id';
+    $('#tabFindId').setAttribute('aria-selected', isId ? 'true' : 'false');
+    $('#tabResetPin').setAttribute('aria-selected', isId ? 'false' : 'true');
+    $('#tabFindId').setAttribute('tabindex', isId ? '0' : '-1');
+    $('#tabResetPin').setAttribute('tabindex', isId ? '-1' : '0');
+    $('#panelFindId').hidden = !isId;
+    $('#panelResetPin').hidden = isId;
+  }
+
   function openFind() {
     var ov = $('#findOverlay');
     ov.hidden = false;
     findOpen = true;
     document.body.classList.add('modal-open');
     $('#findBtn').setAttribute('aria-expanded', 'true');
+    showFindIdError('');
+    $('#findIdResult').hidden = true;
+    resetResetMessages();
+    setFindTab(findTab);
     setTimeout(function () { $('#findClose').focus(); }, 30);
   }
   function closeFind() {
@@ -1148,6 +1284,88 @@ window.APP_CONFIG = {
     document.body.classList.remove('modal-open');
     $('#findBtn').setAttribute('aria-expanded', 'false');
     $('#findBtn').focus();
+  }
+
+  /* 아이디 찾기 */
+  function doFindId() {
+    if (findBusy) return;
+    var nameEl = $('#findIdName');
+    var name = nameEl.value.trim();
+    showFindIdError('');
+    $('#findIdResult').hidden = true;
+    if (!name) { showFindIdError('이름을 입력해 주세요.'); nameEl.focus(); return; }
+    findBusy = true;
+    var btn = $('#findIdBtn');
+    btn.disabled = true; btn.textContent = '찾는 중…';
+    var job = dbConfigured()
+      ? rpcCall('find_member_id', { p_name: name })
+      : delayResult(previewFindId(name));
+    job.then(function (res) {
+      var phones = res && Array.isArray(res.phones) ? res.phones : [];
+      if (res && res.found && phones.length) {
+        var box = $('#findIdResult');
+        box.innerHTML = '<p class="find-result-label">등록된 휴대폰 번호(아이디)</p><ul>' +
+          phones.map(function (p) { return '<li data-testid="find-id-phone">' + esc(p) + '</li>'; }).join('') + '</ul>';
+        box.hidden = false;
+      } else {
+        showFindIdError('이름이 일치하는 회원을 찾을 수 없어요. 이름을 다시 확인해 주세요.');
+      }
+    }).catch(function (err) {
+      var detail = err && err.message ? String(err.message) : '';
+      showFindIdError(/Failed to fetch|NetworkError|Load failed/i.test(detail)
+        ? '서버에 연결할 수 없어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
+        : '아이디를 찾는 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
+    }).then(function () {
+      findBusy = false;
+      btn.disabled = false; btn.textContent = '아이디 찾기';
+    });
+  }
+
+  /* 비밀번호 재설정 */
+  function doResetPin() {
+    if (findBusy) return;
+    resetResetMessages();
+    var nameEl = $('#resetName');
+    var phoneEl = $('#resetPhone');
+    var pinEl = $('#resetPin');
+    var pin2El = $('#resetPin2');
+    var name = nameEl.value.trim();
+    var phone = normalizePhone(phoneEl.value);
+    var pin = pinEl.value;
+    var pin2 = pin2El.value;
+    if (!name) { showMsgEl('#resetMsg', '이름을 입력해 주세요.'); nameEl.focus(); return; }
+    if (!/^\d{10,11}$/.test(phone)) { showMsgEl('#resetMsg', '휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)'); phoneEl.focus(); return; }
+    if (!NEW_PIN_RE.test(pin)) { showMsgEl('#resetMsg', RESET_PIN_MSG); pinEl.focus(); return; }
+    if (pin !== pin2) { showMsgEl('#resetMsg', '새 비밀번호가 서로 달라요. 다시 확인해 주세요.'); pin2El.focus(); return; }
+    findBusy = true;
+    var btn = $('#resetBtn');
+    btn.disabled = true; btn.textContent = '변경 중…';
+    var job = dbConfigured()
+      ? rpcCall('reset_member_pin', { p_phone: phone, p_name: name, p_new_pin: pin })
+      : delayResult(previewResetPin(phone, name, pin));
+    job.then(function (res) {
+      if (!res || !res.ok) {
+        showMsgEl('#resetMsg', res && res.message ? res.message : '비밀번호를 변경하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      // 조회 폼의 휴대폰 번호를 채워 바로 새 비밀번호로 조회할 수 있게 합니다.
+      $('#phoneInput').value = fmtPhone(phone);
+      showLookupMsg('');
+      showMsgEl('#resetOk', '비밀번호를 변경했어요. 이제 새 비밀번호로 조회할 수 있어요.');
+      $('#resetBtn').hidden = true;
+      $('#resetDone').hidden = false;
+      pinEl.value = '';
+      pin2El.value = '';
+      toast('비밀번호를 변경했어요');
+    }).catch(function (err) {
+      var detail = err && err.message ? String(err.message) : '';
+      showMsgEl('#resetMsg', /Failed to fetch|NetworkError|Load failed/i.test(detail)
+        ? '서버에 연결할 수 없어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.'
+        : '비밀번호를 변경하는 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
+    }).then(function () {
+      findBusy = false;
+      btn.disabled = false; btn.textContent = '비밀번호 변경';
+    });
   }
 
   /* ---------- 시작 ---------- */
@@ -1175,8 +1393,6 @@ window.APP_CONFIG = {
       showLookupMsg('');
     });
     pinInput.addEventListener('input', function () {
-      var v = digits(pinInput.value).slice(0, 4);
-      if (pinInput.value !== v) pinInput.value = v;
       showLookupMsg('');
     });
 
@@ -1192,24 +1408,41 @@ window.APP_CONFIG = {
 
     $('#findBtn').addEventListener('click', openFind);
     $('#findClose').addEventListener('click', closeFind);
-    $('#findOk').addEventListener('click', closeFind);
     $('#findOverlay').addEventListener('click', function (ev) { if (ev.target === this) closeFind(); });
+    $('#tabFindId').addEventListener('click', function () { setFindTab('id'); });
+    $('#tabResetPin').addEventListener('click', function () { setFindTab('reset'); });
+    $('#panelFindId').addEventListener('submit', function (ev) { ev.preventDefault(); doFindId(); });
+    $('#panelResetPin').addEventListener('submit', function (ev) { ev.preventDefault(); doResetPin(); });
+    $('#findIdName').addEventListener('input', function () { showMsgEl('#findIdMsg', ''); });
+    $('#resetPhone').addEventListener('input', function () {
+      var formatted = fmtPhone(this.value);
+      if (this.value !== formatted) this.value = formatted;
+      showMsgEl('#resetMsg', '');
+    });
+    ['#resetName', '#resetPin', '#resetPin2'].forEach(function (sel) {
+      $(sel).addEventListener('input', function () { showMsgEl('#resetMsg', ''); });
+    });
+    $('#resetDone').addEventListener('click', function () {
+      closeFind();
+      pinInput.focus();
+    });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && findOpen) { closeFind(); return; }
-      if (ev.key === 'Tab' && findOpen) {
-        var items = [$('#findClose'), $('#findOk')];
+      if (!findOpen) return;
+      if (ev.key === 'Escape') { closeFind(); return; }
+      if (ev.key === 'Tab') {
+        var items = Array.prototype.filter.call(
+          document.querySelectorAll('#findOverlay button, #findOverlay input'),
+          function (el) { return !el.disabled && el.offsetParent !== null; }
+        );
+        if (!items.length) return;
         var idx = items.indexOf(document.activeElement);
-        if (idx >= 0) {
-          ev.preventDefault();
-          items[(idx + (ev.shiftKey ? items.length - 1 : 1)) % items.length].focus();
-        } else {
-          ev.preventDefault();
-          items[0].focus();
-        }
+        ev.preventDefault();
+        if (idx < 0) items[0].focus();
+        else items[(idx + (ev.shiftKey ? items.length - 1 : 1)) % items.length].focus();
       }
     });
 
-    // PIN은 저장하지 않습니다. 마지막 휴대폰 번호만 미리 채워 둡니다.
+    // 비밀번호는 저장하지 않습니다. 마지막 휴대폰 번호만 미리 채워 둡니다.
     var last = loadLastPhone();
     if (last) input.value = fmtPhone(last);
   }
