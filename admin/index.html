@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F7ECE3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1C1410" media="(prefers-color-scheme: dark)">
-<title>봄결 헤어샵 고객 관리 (CRM)</title>
+<title>경옥 헤어샵 고객 관리 (CRM)</title>
 <style>
 /*
-  봄결 헤어샵 고객 관리(CRM) — 사장님·디자이너용 실무형 관리 화면
+  고객 관리(CRM) — 사장님·디자이너용 실무형 관리 화면 (Supabase 실DB 연동)
   회원용 멤버십 앱과 같은 재료: 따뜻한 이보리 바탕(#F7ECE3), 로즈(#9A5238), 에스프레소(#35231C).
   다크 모드는 같은 재질에 불을 낮춘 호박빛 어둠(#1C1410).
   글자: 제목·고객 이름 Hahmlet, 읽는 글 Pretendard, 숫자·날짜·회원번호 JetBrains Mono.
@@ -49,6 +49,7 @@ html, body { margin: 0; padding: 0; }
   --coupon-bg: #FDF1E7;
   --toast-bg: #3A2318;
   --toast-ink: #FFF3E8;
+  --card-shadow: 0 8px 24px rgb(120 70 40 / .07);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -82,6 +83,7 @@ html, body { margin: 0; padding: 0; }
     --coupon-bg: #33251D;
     --toast-bg: #F7EAE0;
     --toast-ink: #2A1710;
+    --card-shadow: 0 10px 28px rgb(0 0 0 / .4);
   }
 }
 
@@ -98,6 +100,7 @@ body {
 }
 body.sheet-open { overflow: hidden; }
 body.lock { overflow: hidden; }
+body.is-auth .top-actions { display: none; }
 
 h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -137,6 +140,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hide-sm { display: none; }
 @media (min-width: 560px) { .hide-sm { display: inline; } }
 
+/* ---------- DB 상태 배너 ---------- */
+.db-banner {
+  max-width: 1180px; margin: 10px auto 0; width: calc(100% - 32px);
+  padding: 9px 14px; border-radius: 12px;
+  font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center;
+}
+.db-banner.preview { background: var(--amber-soft); color: var(--amber); }
+.db-banner.live { background: var(--sage-soft); color: var(--sage-deep); }
+@media (min-width: 960px) { .db-banner { width: calc(100% - 48px); } }
+
 /* ---------- 버튼 ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -145,6 +158,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   transition: transform .12s ease-out, background .15s ease; user-select: none;
 }
 .btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .55; transform: none; }
 .btn.key { background: var(--key); color: var(--on-key); font-weight: 700; }
 .btn.key:hover { background: var(--key-deep); }
 .btn.soft { background: var(--surface-2); color: var(--text); }
@@ -171,6 +185,45 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .chip:active { transform: scale(.97); }
 .chip:hover { background: var(--rose-wash); }
+
+/* ---------- 인증 화면 ---------- */
+.auth {
+  max-width: 1180px; margin: 0 auto;
+  padding: 16px 16px calc(40px + env(safe-area-inset-bottom));
+  display: flex; justify-content: center;
+}
+.auth-card {
+  width: 100%; max-width: 400px; margin-top: 5vh; align-self: flex-start;
+  background: var(--surface); border-radius: 24px; padding: 28px 22px 22px;
+  box-shadow: var(--card-shadow);
+}
+.auth-mark { width: 36px; height: 36px; color: var(--key); margin: 0 auto 10px; display: block; }
+.auth-card h1 {
+  font-family: Hahmlet, "Nanum Myeongjo", Georgia, serif;
+  font-size: 23px; font-weight: 700; text-align: center; line-height: 1.25; letter-spacing: -.01em;
+}
+.auth-sub { text-align: center; font-size: 13px; color: var(--quiet); margin-top: 4px; line-height: 1.5; }
+.auth-card form { display: grid; gap: 10px; margin-top: 20px; }
+.auth-card .field input { min-height: 50px; border-radius: 12px; font-size: 15.5px; }
+.auth-card .btn.key { width: 100%; min-height: 50px; font-size: 16px; margin-top: 2px; }
+.auth-note { font-size: 12.5px; color: var(--quiet); line-height: 1.55; margin-top: 14px; text-align: center; }
+.auth-note.warn { color: var(--danger); font-weight: 600; }
+
+/* ---------- 부팅(연결 중) 화면 ---------- */
+.boot {
+  position: fixed; inset: 0; z-index: 120; display: grid; place-items: center;
+  background: var(--ground); padding: 24px;
+}
+.boot-card {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 600; color: var(--quiet);
+}
+.boot-spin {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2.5px solid var(--line); border-top-color: var(--key);
+  animation: bootSpin .8s linear infinite;
+}
+@keyframes bootSpin { to { transform: rotate(360deg); } }
 
 /* ---------- 본문 ---------- */
 .wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
@@ -241,17 +294,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 .list-empty b { font-size: 14px; display: block; }
 .list-empty span { display: block; font-size: 12.5px; color: var(--quiet); margin-top: 4px; line-height: 1.5; }
 
-.tag {
-  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700;
-  padding: 2px 8px 2px 6px; border-radius: 999px; background: var(--surface-2); color: var(--text);
-  line-height: 1.5; white-space: nowrap;
-}
-.tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: block; flex: 0 0 auto; }
-.tag.t-normal { color: var(--quiet); }
-.tag.t-regular { color: var(--sage-deep); background: var(--sage-soft); }
-.tag.t-student { color: var(--amber); background: var(--amber-soft); }
-.tag.t-vip { color: var(--key-deep); background: var(--rose-wash); }
-
 .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; line-height: 1.6; white-space: nowrap; }
 .badge.sage { background: var(--sage-soft); color: var(--sage-deep); }
 .badge.amber { background: var(--amber-soft); color: var(--amber); }
@@ -292,7 +334,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .ds-dots { margin-top: 2px; }
 
 .d-sec { margin-top: 20px; }
-.d-h { font-size: 14.5px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.d-h { font-size: 14.5px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .h-count { font-size: 12px; font-weight: 600; color: var(--quiet); }
 .hint { font-size: 12px; color: var(--quiet); margin-top: 8px; line-height: 1.5; }
 .act-row { display: flex; gap: 8px; margin-top: 8px; }
@@ -313,27 +355,20 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .pt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+@media (max-width: 420px) { .pt-grid { grid-template-columns: 1fr; } }
 
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .f-l { font-size: 12px; font-weight: 600; color: var(--quiet); }
 .field-full { grid-column: 1 / -1; }
-input[type="text"], input[type="tel"], select, textarea {
+input[type="text"], input[type="tel"], input[type="email"], input[type="password"], select, textarea {
   width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px;
   background: var(--surface-2); font-size: 15px; color: var(--text); -webkit-appearance: none; appearance: none;
 }
 textarea { resize: vertical; min-height: 84px; line-height: 1.5; display: block; }
 input::placeholder, textarea::placeholder { color: var(--faint); }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outline-offset: 0; }
-.sel-wrap { position: relative; display: block; }
-.sel-wrap select { padding-right: 36px; }
-.sel-caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--quiet); pointer-events: none; }
 
 .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 10px; }
-.tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
-.tag-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 3px; border-radius: 12px; transition: transform .12s ease-out; }
-.tag-btn:active { transform: scale(.97); }
-.tag-btn .tag { font-size: 13px; padding: 5px 12px 5px 9px; font-weight: 600; }
-.tag-btn.on .tag { box-shadow: inset 0 0 0 1.5px var(--key); font-weight: 700; }
 .save-row { justify-content: flex-end; align-items: center; }
 .dirty-note { font-size: 12px; color: var(--amber); font-weight: 600; margin-right: auto; }
 .err { font-size: 12.5px; color: var(--danger); font-weight: 600; margin-top: 6px; line-height: 1.45; }
@@ -412,8 +447,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
 .dlg-actions { display: flex; gap: 8px; margin-top: 16px; }
 .dlg-actions .btn { flex: 1 1 0; }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -6px 0 0; }
-.new-no { font-size: 12.5px; color: var(--quiet); margin-top: 2px; }
-.new-no b { color: var(--text); }
+.new-no { font-size: 12.5px; color: var(--quiet); margin-top: 2px; line-height: 1.5; }
 .mform { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 @media (max-width: 359px) { .mform { grid-template-columns: 1fr; } }
 
@@ -432,6 +466,23 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
+
+<!-- =========================================================================
+     앱 설정 — 실DB(Supabase) 연결 값
+       · SHOP_NAME         : 상호명. 여기만 바꾸면 타이틀·헤더·문구에 모두 반영
+       · SUPABASE_URL      : Supabase Dashboard → Project Settings → API → Project URL
+       · SUPABASE_ANON_KEY : 같은 화면의 anon/publishable public API Key
+     두 값이 비어 있으면 로컬 미리보기 모드로 동작합니다.
+     실DB 호출 없이 화면만 확인하려면 주소 끝에 ?demo=1 을 붙이세요. (예: index.html?demo=1)
+     로그인 계정은 Supabase Dashboard → Authentication → Users 에서 만듭니다.
+     ========================================================================= -->
+<script>
+window.APP_CONFIG = {
+  SHOP_NAME: '경옥 헤어샵',
+  SUPABASE_URL: 'https://wxyklsjhyspnafrudyta.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_mFa9REg7fBQjgWUbaxD7jA_IhejJelU'
+};
+</script>
 </head>
 <body>
 
@@ -445,8 +496,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5L16.5 11"/><path d="M5 19h14"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7l.9 11.4a1.6 1.6 0 0 0 1.6 1.6h6a1.6 1.6 0 0 0 1.6-1.6L17.5 7"/><path d="M10 11v5.5M14 11v5.5"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
-  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
-  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9Z"/><path d="M14.5 8v8" stroke-dasharray="2 2.5"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 5H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 19h4"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -454,11 +504,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     <div class="brand">
       <svg class="ic brand-mark" aria-hidden="true"><use href="#i-flower"/></svg>
       <div class="brand-text">
-        <h1>봄결 헤어샵</h1>
+        <h1 data-shop-name>경옥 헤어샵</h1>
         <p>고객 관리 · CRM</p>
       </div>
     </div>
     <div class="top-actions">
+      <button type="button" class="btn soft" id="logout-btn" data-testid="logout-btn" aria-label="로그아웃" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg><span>로그아웃</span>
+      </button>
       <button type="button" class="btn soft" id="export-csv" data-testid="export-csv" aria-label="CSV 내보내기">
         <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>CSV<span class="hide-sm"> 내보내기</span></span>
       </button>
@@ -469,7 +522,30 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
   </div>
 </header>
 
-<main class="wrap">
+<div class="db-banner" id="dbBanner" data-testid="db-banner" role="status" hidden></div>
+
+<!-- 연결 중 화면 (실DB 모드 부팅) -->
+<div class="boot" id="bootScreen" data-testid="boot-screen" hidden>
+  <div class="boot-card"><span class="boot-spin" aria-hidden="true"></span><span>매장 데이터 연결 중…</span></div>
+</div>
+
+<!-- 사장님 로그인 화면 (실DB 모드) -->
+<section class="auth" id="authScreen" data-testid="auth-screen" aria-labelledby="authTitle" hidden>
+  <div class="auth-card">
+    <svg class="ic auth-mark" aria-hidden="true"><use href="#i-flower"/></svg>
+    <h1 id="authTitle"><span data-shop-name>경옥 헤어샵</span></h1>
+    <p class="auth-sub">사장님 고객 관리 · CRM<br>관리자 계정으로 로그인해 주세요.</p>
+    <form id="loginForm" novalidate>
+      <label class="field"><span class="f-l">아이디 (전화번호 또는 이메일)</span><input id="login-email" data-testid="login-email" type="text" inputmode="text" autocomplete="username" placeholder="010-4494-4210"></label>
+      <label class="field"><span class="f-l">비밀번호</span><input id="login-password" data-testid="login-password" type="password" autocomplete="current-password" placeholder="비밀번호"></label>
+      <p class="err" id="login-err" data-testid="login-err" role="alert" hidden></p>
+      <button type="submit" class="btn key" id="login-submit" data-testid="login-submit">로그인</button>
+    </form>
+    <p class="auth-note">관리자 계정으로 로그인하면 고객 적립·차감·관리가 실시간 DB에 저장됩니다.<br>비밀번호는 이 화면에서 저장되지 않습니다.</p>
+  </div>
+</section>
+
+<main class="wrap" id="appMain" data-testid="app-main" hidden>
   <section aria-label="매장 현황">
     <div class="stats" id="stats" data-testid="stats"></div>
   </section>
@@ -478,14 +554,13 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     <section class="list-col" aria-label="고객 목록">
       <div class="search">
         <span class="s-ic"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
-        <input id="search" data-testid="search" type="text" inputmode="search" autocomplete="off" placeholder="이름·전화번호·회원번호·디자이너·메모 검색" aria-label="고객 검색">
+        <input id="search" data-testid="search" type="text" inputmode="search" autocomplete="off" placeholder="이름·전화번호·회원번호·시술 메모 검색" aria-label="고객 검색">
         <button type="button" class="clear" id="search-clear" data-testid="search-clear" aria-label="검색어 지우기" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
       <div class="filters" role="tablist" aria-label="고객 필터">
         <button type="button" class="f-tab" role="tab" aria-selected="true" data-filter="all" id="filter-all" data-testid="filter-all">전체 <span class="n" id="cnt-all">0</span></button>
         <button type="button" class="f-tab" role="tab" aria-selected="false" data-filter="coupon" id="filter-coupon" data-testid="filter-coupon">무료권 보유 <span class="n" id="cnt-coupon">0</span></button>
         <button type="button" class="f-tab" role="tab" aria-selected="false" data-filter="near" id="filter-near" data-testid="filter-near">곧 달성 <span class="n" id="cnt-near">0</span></button>
-        <button type="button" class="f-tab" role="tab" aria-selected="false" data-filter="vip" id="filter-vip" data-testid="filter-vip">단골·VIP <span class="n" id="cnt-vip">0</span></button>
       </div>
       <div class="list-card" id="member-list" data-testid="member-list" aria-live="polite"></div>
     </section>
@@ -521,23 +596,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
       <h2 id="new-title">신규 고객 등록</h2>
       <button type="button" class="icon-btn" id="new-close" data-testid="new-close" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <p class="new-no">회원번호는 자동으로 부여됩니다 · 다음 번호 <b class="mono" id="new-no-preview">BG-0006</b></p>
+    <p class="new-no">회원번호는 등록 후 자동으로 부여됩니다. 전화번호는 회원 앱의 멤버십 조회에 쓰입니다.</p>
     <form id="new-form" class="mform" novalidate>
       <label class="field"><span class="f-l">이름 *</span><input id="new-name" data-testid="new-name" type="text" maxlength="20" autocomplete="off" placeholder="고객 이름"></label>
-      <label class="field"><span class="f-l">전화번호</span><input id="new-phone" data-testid="new-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000"></label>
-      <label class="field"><span class="f-l">담당 디자이너</span><span class="sel-wrap"><select id="new-designer" data-testid="new-designer"><option value="김원장">김원장</option><option value="박실장">박실장</option><option value="이하은">이하은</option><option value="__custom__">직접 입력…</option></select><svg class="ic sel-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
-      <label class="field" id="new-designer-custom-wrap" hidden><span class="f-l">디자이너 직접 입력</span><input id="new-designer-custom" data-testid="new-designer-custom" type="text" maxlength="20" autocomplete="off" placeholder="예: 최지우"></label>
-      <div class="field field-full">
-        <span class="f-l">고객 태그</span>
-        <div class="tag-row" role="radiogroup" aria-label="고객 태그" id="new-tag-row">
-          <button type="button" class="tag-btn on" data-newtag="일반" role="radio" aria-checked="true"><span class="tag t-normal"><i></i>일반</span></button>
-          <button type="button" class="tag-btn" data-newtag="단골" role="radio" aria-checked="false"><span class="tag t-regular"><i></i>단골</span></button>
-          <button type="button" class="tag-btn" data-newtag="학생" role="radio" aria-checked="false"><span class="tag t-student"><i></i>학생</span></button>
-          <button type="button" class="tag-btn" data-newtag="VIP" role="radio" aria-checked="false"><span class="tag t-vip"><i></i>VIP</span></button>
-        </div>
-      </div>
+      <label class="field"><span class="f-l">전화번호 *</span><input id="new-phone" data-testid="new-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000"></label>
       <label class="field field-full"><span class="f-l">시술 메모</span><textarea id="new-memo" data-testid="new-memo" rows="3" maxlength="300" placeholder="모발 상태, 약제·레시피, 선호 스타일"></textarea></label>
-      <p class="err field-full" id="new-err" hidden></p>
+      <p class="err field-full" id="new-err" data-testid="new-err" hidden></p>
       <div class="dlg-actions field-full">
         <button type="button" class="btn soft" id="new-cancel" data-testid="new-cancel">취소</button>
         <button type="submit" class="btn key" id="new-submit" data-testid="new-submit">등록</button>
@@ -552,40 +616,46 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
 (function () {
   'use strict';
 
+  /* ---------- 설정 ---------- */
+  var CFG = Object.assign(
+    { SHOP_NAME: '경옥 헤어샵', SUPABASE_URL: 'https://wxyklsjhyspnafrudyta.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_mFa9REg7fBQjgWUbaxD7jA_IhejJelU' },
+    window.APP_CONFIG || {}
+  );
+  var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+
   /* ---------- 상수 ---------- */
-  var KEY_MEMBERS = 'bomgyeol_crm/members';
-  var KEY_LOGS = 'bomgyeol_crm/logs';
   var STAMP_MAX = 10;
   var POINT_PER_STAMP = 200;
-  var COUPON_TITLE = '커트 기본권';
-  var COUPON_VALUE = 18000;
-  var DESIGNERS = ['김원장', '박실장', '이하은'];
-  var TAGS = ['일반', '단골', '학생', 'VIP'];
-  var TAG_CLASS = { '일반': 't-normal', '단골': 't-regular', '학생': 't-student', 'VIP': 't-vip' };
-  var CUSTOM = '__custom__';
+  var COUPON_TITLE = '커트 기본권 (18,000원)';
+  var COUPON_AMOUNT = 18000;
+  var QUICK_AMOUNTS = [500, 1000, 2000];
   var LOG_PREVIEW = 8;
-  var QUICK_AMOUNTS = [500, 1000, 2000, 5000];
+  var HISTORY_LIMIT = 1000;
+  var KEY_MEMBERS = 'gyeongok_crm/v2_members';
+  var KEY_COUPONS = 'gyeongok_crm/v2_coupons';
+  var KEY_HISTORY = 'gyeongok_crm/v2_history';
 
   var KIND_META = {
-    'stamp': { label: '스탬프 적립', tone: 'tone-plus' },
-    'stamp-cancel': { label: '스탬프 취소', tone: 'tone-minus' },
-    'point-add': { label: '포인트 적립', tone: 'tone-plus' },
-    'point-use': { label: '포인트 차감', tone: 'tone-minus' },
-    'coupon-issued': { label: '무료권 발급', tone: 'tone-key' },
-    'coupon-used': { label: '무료권 사용', tone: 'tone-key' },
-    'member-new': { label: '신규 등록', tone: 'tone-plus' },
-    'member-delete': { label: '고객 삭제', tone: 'tone-minus' }
+    'stamp_add': { label: '스탬프 적립', tone: 'tone-plus' },
+    'point_use': { label: '포인트 차감', tone: 'tone-minus' },
+    'coupon_issue': { label: '무료권 발급', tone: 'tone-key' },
+    'coupon_use': { label: '무료권 사용', tone: 'tone-key' },
+    'member_create': { label: '신규 등록', tone: 'tone-plus' }
   };
 
   /* ---------- 유틸 ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function toInt(v, fb) { var n = Number(v); return isFinite(n) ? Math.round(n) : fb; }
   function fmtNum(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function digits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+  function normalizePhone(v) {
+    var d = digits(v);
+    if (/^82\d{9,10}$/.test(d)) d = '0' + d.slice(2);
+    return d;
+  }
   function kst(iso) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return null;
@@ -608,211 +678,26 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
   }
   function ic(name) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
   function isMobile() { return window.matchMedia('(max-width: 959px)').matches; }
-
-  /* ---------- 초기 샘플 데이터 ---------- */
-  function seedMembers() {
-    return [
-      {
-        id: 'm1', no: 'BG-0001', name: '김서연', phone: '010-2845-7316', designer: '이하은', tag: '단골',
-        memo: '자연 갈색 베이스. 8레벨 탈색 후 9NB 톤다운. 끝머리 건조 주의 — 홈케어 오일 권장.',
-        stamps: 8, rounds: 1, points: 3400,
-        coupons: [
-          { id: 'c-m1-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-10-18T15:20:00+09:00', status: 'available', usedAt: null, auto: true }
-        ],
-        createdAt: '2026-08-12T11:00:00+09:00'
-      },
-      {
-        id: 'm2', no: 'BG-0002', name: '박민지', phone: '010-9157-2048', designer: '김원장', tag: 'VIP',
-        memo: '애쉬 브라운 컬러. 6% 비누컬 20분. 두피 민감 — 저자극 샴푸 사용.',
-        stamps: 9, rounds: 2, points: 4800,
-        coupons: [
-          { id: 'c-m2-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-11-22T16:10:00+09:00', status: 'used', usedAt: '2026-12-03T15:00:00+09:00', auto: true },
-          { id: 'c-m2-2', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-09-30T13:20:00+09:00', status: 'available', usedAt: null, auto: true }
-        ],
-        createdAt: '2026-05-08T14:30:00+09:00'
-      },
-      {
-        id: 'm3', no: 'BG-0003', name: '정수빈', phone: '010-3348-6621', designer: '박실장', tag: '단골',
-        memo: '클리닉 매달 1회. 염색 후 컬러 유지 어려워함 — 저자극 컬러 추천. 앞머리 잔머리 정리 포함.',
-        stamps: 5, rounds: 3, points: 2600,
-        coupons: [
-          { id: 'c-m3-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-12-10T16:40:00+09:00', status: 'available', usedAt: null, auto: true }
-        ],
-        createdAt: '2026-03-21T12:00:00+09:00'
-      },
-      {
-        id: 'm4', no: 'BG-0004', name: '이지훈', phone: '010-7702-1935', designer: '박실장', tag: '일반',
-        memo: '남성 커트. 옆뒤 2블록 컷 후 다운펌. 정수리 볼륨 꼭 살리기.',
-        stamps: 3, rounds: 0, points: 600,
-        coupons: [],
-        createdAt: '2026-11-10T10:30:00+09:00'
-      },
-      {
-        id: 'm5', no: 'BG-0005', name: '최현우', phone: '010-4026-8890', designer: '이하은', tag: '학생',
-        memo: '학생 할인 적용. 커트만, 앞머리 시스루. 시험 기간엔 늦은 시간 예약 선호.',
-        stamps: 2, rounds: 1, points: 1200,
-        coupons: [
-          { id: 'c-m5-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-09-15T14:00:00+09:00', status: 'used', usedAt: '2026-10-02T17:20:00+09:00', auto: true }
-        ],
-        createdAt: '2026-04-02T16:00:00+09:00'
-      }
-    ];
+  function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function uuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
   }
+  function memberCode(id) { return 'GY-' + String(id || '').replace(/-/g, '').slice(0, 4).toUpperCase(); }
 
-  function seedLogs() {
-    function L(id, at, kind, memberId, name, no, amount, note) {
-      var o = { id: id, at: at, kind: kind, memberId: memberId, memberName: name, memberNo: no };
-      if (amount != null) o.amount = amount;
-      if (note) o.note = note;
-      return o;
-    }
-    return [
-      L('l-s01', '2026-12-23T18:40:00+09:00', 'stamp', 'm1', '김서연', 'BG-0001', null, '커트 + 클리닉'),
-      L('l-s02', '2026-12-23T15:10:00+09:00', 'stamp', 'm3', '정수빈', 'BG-0003', null, '뿌리 염색'),
-      L('l-s03', '2026-12-22T19:05:00+09:00', 'stamp', 'm2', '박민지', 'BG-0002', null, '애쉬 브라운 컬러'),
-      L('l-s04', '2026-12-21T14:20:00+09:00', 'stamp', 'm4', '이지훈', 'BG-0004', null, '커트 + 다운펌'),
-      L('l-s05', '2026-12-20T11:30:00+09:00', 'stamp', 'm5', '최현우', 'BG-0005', null, '학생 커트'),
-      L('l-s06', '2026-12-18T16:20:00+09:00', 'point-add', 'm1', '김서연', 'BG-0001', 500, '시술 후기 작성 보너스'),
-      L('l-s07', '2026-12-12T12:15:00+09:00', 'stamp', 'm1', '김서연', 'BG-0001', null, '커트'),
-      L('l-s08', '2026-12-10T16:40:00+09:00', 'coupon-issued', 'm3', '정수빈', 'BG-0003', null, '스탬프 10개 달성 자동 발급'),
-      L('l-s09', '2026-12-08T14:40:00+09:00', 'stamp', 'm2', '박민지', 'BG-0002', null, '클리닉'),
-      L('l-s10', '2026-12-05T19:30:00+09:00', 'stamp', 'm4', '이지훈', 'BG-0004', null, '커트'),
-      L('l-s11', '2026-12-03T15:00:00+09:00', 'coupon-used', 'm2', '박민지', 'BG-0002', null, '커트 기본권 사용 · 커트 + 클리닉'),
-      L('l-s12', '2026-12-01T16:00:00+09:00', 'stamp', 'm5', '최현우', 'BG-0005', null, '앞머리 정리'),
-      L('l-s13', '2026-11-26T18:05:00+09:00', 'coupon-used', 'm3', '정수빈', 'BG-0003', null, '커트 기본권 사용'),
-      L('l-s14', '2026-11-22T16:10:00+09:00', 'coupon-issued', 'm2', '박민지', 'BG-0002', null, '스탬프 10개 달성 자동 발급'),
-      L('l-s15', '2026-11-20T13:50:00+09:00', 'stamp', 'm1', '김서연', 'BG-0001', null, '뿌리 염색'),
-      L('l-s16', '2026-11-19T17:10:00+09:00', 'stamp', 'm4', '이지훈', 'BG-0004', null, '커트 + 스타일링'),
-      L('l-s17', '2026-11-10T10:30:00+09:00', 'member-new', 'm4', '이지훈', 'BG-0004', null, '신규 고객 등록 · 담당 박실장'),
-      L('l-s18', '2026-10-18T15:20:00+09:00', 'coupon-issued', 'm1', '김서연', 'BG-0001', null, '스탬프 10개 달성 자동 발급'),
-      L('l-s19', '2026-10-02T17:20:00+09:00', 'coupon-used', 'm5', '최현우', 'BG-0005', null, '커트 기본권 사용'),
-      L('l-s20', '2026-09-30T13:20:00+09:00', 'coupon-issued', 'm2', '박민지', 'BG-0002', null, '스탬프 10개 달성 자동 발급'),
-      L('l-s21', '2026-09-15T14:00:00+09:00', 'coupon-issued', 'm5', '최현우', 'BG-0005', null, '스탬프 10개 달성 자동 발급')
-    ];
+  function shopName() { return String(CFG.SHOP_NAME || '').trim() || '헤어샵'; }
+  function isDemoMode() { return /[?&]demo=1(&|$)/.test(window.location.search || ''); }
+  function dbConfigured() {
+    if (isDemoMode()) return false;
+    return !!(String(CFG.SUPABASE_URL || '').trim() && String(CFG.SUPABASE_ANON_KEY || '').trim());
   }
-
-  /* ---------- 저장·불러오기 ---------- */
-  function normalizeMember(m) {
-    if (!m || typeof m !== 'object' || typeof m.id !== 'string' || typeof m.name !== 'string' || !m.name) return null;
-    var coupons = Array.isArray(m.coupons) ? m.coupons.filter(function (c) { return c && typeof c.id === 'string'; }).map(function (c) {
-      return {
-        id: c.id,
-        title: typeof c.title === 'string' && c.title ? c.title : COUPON_TITLE,
-        value: toInt(c.value, COUPON_VALUE),
-        issuedAt: typeof c.issuedAt === 'string' ? c.issuedAt : nowIso(),
-        status: c.status === 'used' ? 'used' : 'available',
-        usedAt: typeof c.usedAt === 'string' ? c.usedAt : null,
-        auto: !!c.auto
-      };
-    }) : [];
-    return {
-      id: m.id,
-      no: typeof m.no === 'string' && m.no ? m.no : 'BG-0000',
-      name: m.name,
-      phone: typeof m.phone === 'string' ? m.phone : '',
-      designer: typeof m.designer === 'string' ? m.designer : '',
-      tag: TAGS.indexOf(m.tag) >= 0 ? m.tag : '일반',
-      memo: typeof m.memo === 'string' ? m.memo : '',
-      stamps: Math.max(0, Math.min(STAMP_MAX - 1, toInt(m.stamps, 0))),
-      rounds: Math.max(0, toInt(m.rounds, 0)),
-      points: Math.max(0, toInt(m.points, 0)),
-      coupons: coupons,
-      createdAt: typeof m.createdAt === 'string' ? m.createdAt : nowIso()
-    };
-  }
-  function normalizeLog(l) {
-    if (!l || typeof l !== 'object' || typeof l.id !== 'string' || typeof l.kind !== 'string') return null;
-    var o = {
-      id: l.id, at: typeof l.at === 'string' ? l.at : nowIso(), kind: l.kind,
-      memberId: typeof l.memberId === 'string' ? l.memberId : '',
-      memberName: typeof l.memberName === 'string' ? l.memberName : '',
-      memberNo: typeof l.memberNo === 'string' ? l.memberNo : ''
-    };
-    if (l.amount != null) o.amount = toInt(l.amount, 0);
-    if (typeof l.note === 'string' && l.note) o.note = l.note;
-    return o;
-  }
-
-  var members, logs;
-  (function loadState() {
-    var storedMembers = null, storedLogs = null;
-    try {
-      var rawM = localStorage.getItem(KEY_MEMBERS);
-      if (rawM) {
-        var p = JSON.parse(rawM);
-        if (Array.isArray(p)) storedMembers = p.map(normalizeMember).filter(Boolean);
-      }
-    } catch (e) {}
-    try {
-      var rawL = localStorage.getItem(KEY_LOGS);
-      if (rawL) {
-        var q = JSON.parse(rawL);
-        if (Array.isArray(q)) storedLogs = q.map(normalizeLog).filter(Boolean);
-      }
-    } catch (e) {}
-    if (storedMembers) { members = storedMembers; logs = storedLogs || []; }
-    else { members = seedMembers(); logs = seedLogs(); }
-  })();
-
-  function saveMembers() { try { localStorage.setItem(KEY_MEMBERS, JSON.stringify(members)); } catch (e) {} }
-  function saveLogs() { try { localStorage.setItem(KEY_LOGS, JSON.stringify(logs)); } catch (e) {} }
-  function persist() { saveMembers(); saveLogs(); }
-  function addLog(o) { o.id = uid('l'); if (!o.at) o.at = nowIso(); logs.unshift(o); return o; }
-
-  /* ---------- 상태 ---------- */
-  var selectedId = members.length ? members[0].id : null;
-  var filter = 'all';
-  var query = '';
-  var detailOpen = false;
-  var logsExpanded = false;
-  var pendingTag = null;
-  var pendingNewTag = '일반';
-  var freshCouponId = null;
-  var openModal = null;
-  var confirmCtx = null;
-  var dupWarnPhone = '';
-
-  var detailEl = $('#detail');
-  var listEl = $('#member-list');
-
-  /* ---------- 조회 도우미 ---------- */
-  function memberById(id) { for (var i = 0; i < members.length; i++) { if (members[i].id === id) return members[i]; } return null; }
-  function availableCoupons(m) { return m.coupons.filter(function (c) { return c.status === 'available'; }); }
-  function availableCouponCount(m) { return availableCoupons(m).length; }
-  function kindMeta(k) { return KIND_META[k] || { label: k, tone: '' }; }
-  function logDelta(l) {
-    switch (l.kind) {
-      case 'stamp': return '+1 · +200P';
-      case 'stamp-cancel': return '-1 · -200P';
-      case 'point-add': return '+' + fmtNum(l.amount || 0) + 'P';
-      case 'point-use': return '-' + fmtNum(l.amount || 0) + 'P';
-      case 'coupon-issued': return '무료권 +1매';
-      case 'coupon-used': return '무료권 사용';
-      case 'member-new': return '신규';
-      case 'member-delete': return '삭제';
-      default: return '';
-    }
-  }
-  function tagPill(tag) {
-    var t = TAG_CLASS[tag] ? tag : '일반';
-    return '<span class="tag ' + TAG_CLASS[t] + '"><i></i>' + esc(t) + '</span>';
-  }
-  function stampsDots(m, extra) {
-    var out = '';
-    for (var i = 1; i <= STAMP_MAX; i++) out += '<span class="dot' + (i <= m.stamps ? ' on' : '') + '"></span>';
-    return '<span class="dots' + (extra ? ' ' + extra : '') + '" aria-hidden="true">' + out + '</span>';
-  }
-  function nextMemberNo() {
-    var max = 0;
-    members.forEach(function (m) { var mm = /^BG-(\d+)$/i.exec(m.no || ''); if (mm) max = Math.max(max, parseInt(mm[1], 10)); });
-    return 'BG-' + String(max + 1).padStart(4, '0');
-  }
-  function isCustomDesigner(d) { return !!d && DESIGNERS.indexOf(d) < 0; }
-  function designerOptions(current) {
-    var out = '<option value=""' + (!current ? ' selected' : '') + '>지정 없음</option>';
-    DESIGNERS.forEach(function (d) { out += '<option value="' + esc(d) + '"' + (d === current ? ' selected' : '') + '>' + esc(d) + '</option>'; });
-    out += '<option value="' + CUSTOM + '"' + (isCustomDesigner(current) ? ' selected' : '') + '>직접 입력…</option>';
-    return out;
+  function applyConfig() {
+    var name = shopName();
+    document.title = name + ' 고객 관리 (CRM)';
+    $all('[data-shop-name]').forEach(function (el) { el.textContent = name; });
   }
 
   /* ---------- 토스트 ---------- */
@@ -822,23 +707,272 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+  function errMsg(e) {
+    var m = (e && e.message) ? String(e.message) : '';
+    if (/duplicate key|members_phone_key/i.test(m)) return '이미 같은 번호로 등록된 회원이 있습니다.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.';
+    if (/JWT expired|not authenticated|로그인이 필요/i.test(m)) return '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.';
+    return m || '처리 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';
+  }
+
+  /* ---------- 상태 ---------- */
+  var dbMode = dbConfigured();
+  var dbClient = null;
+  var localLoaded = false;
+  var busy = false;
+  var members = [];
+  var coupons = [];
+  var history = [];
+  var selectedId = null;
+  var filter = 'all';
+  var query = '';
+  var detailOpen = false;
+  var logsExpanded = false;
+  var freshCouponId = null;
+  var openModal = null;
+  var confirmCtx = null;
+
+  var detailEl = $('#detail');
+  var listEl = $('#member-list');
+
+  function sortAll() {
+    members.sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); });
+    coupons.sort(function (a, b) { return String(b.issued_at).localeCompare(String(a.issued_at)); });
+    history.sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
+  }
+
+  /* ---------- 로컬 미리보기 저장소 (실DB 연결 전 체험용) ---------- */
+  function saveLocal() {
+    try {
+      localStorage.setItem(KEY_MEMBERS, JSON.stringify(members));
+      localStorage.setItem(KEY_COUPONS, JSON.stringify(coupons));
+      localStorage.setItem(KEY_HISTORY, JSON.stringify(history));
+    } catch (e) {}
+  }
+
+  function previewSeedData() {
+    var m = [
+      { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', stamps: 8, points: 3400, memo: '자연 갈색 베이스. 8레벨 탈색 후 9NB 톤다운. 끝머리 건조 주의 — 홈케어 오일 권장.', created_at: '2026-08-12T11:00:00+09:00', updated_at: '2026-12-23T18:40:00+09:00' },
+      { id: '2b3c4d5e-0002-4000-8000-000000000002', name: '박민지', phone: '01091572048', stamps: 9, points: 4800, memo: '애쉬 브라운 컬러. 6% 비누컬 20분. 두피 민감 — 저자극 샴푸 사용.', created_at: '2026-05-08T14:30:00+09:00', updated_at: '2026-12-22T19:05:00+09:00' },
+      { id: '3c4d5e6f-0003-4000-8000-000000000003', name: '정수빈', phone: '01033486621', stamps: 5, points: 2600, memo: '클리닉 매달 1회. 염색 후 컬러 유지 어려워함 — 저자극 컬러 추천. 앞머리 잔머리 정리 포함.', created_at: '2026-03-21T12:00:00+09:00', updated_at: '2026-12-23T15:10:00+09:00' },
+      { id: '4d5e6f70-0004-4000-8000-000000000004', name: '이지훈', phone: '01077021935', stamps: 3, points: 600, memo: '남성 커트. 옆뒤 2블록 컷 후 다운펌. 정수리 볼륨 꼭 살리기.', created_at: '2026-11-10T10:30:00+09:00', updated_at: '2026-12-21T14:20:00+09:00' },
+      { id: '5e6f7081-0005-4000-8000-000000000005', name: '최현우', phone: '01040268890', stamps: 2, points: 1200, memo: '학생 할인 적용. 커트만, 앞머리 시스루. 시험 기간엔 늦은 시간 예약 선호.', created_at: '2026-04-02T16:00:00+09:00', updated_at: '2026-12-20T11:30:00+09:00' }
+    ];
+    var c = [
+      { id: 'c0000001-0001-4000-8000-000000000001', member_id: m[0].id, title: COUPON_TITLE, amount: COUPON_AMOUNT, status: 'available', issued_at: '2026-10-18T15:20:00+09:00', used_at: null },
+      { id: 'c0000002-0002-4000-8000-000000000002', member_id: m[1].id, title: COUPON_TITLE, amount: COUPON_AMOUNT, status: 'used', issued_at: '2026-11-22T16:10:00+09:00', used_at: '2026-12-03T15:00:00+09:00' },
+      { id: 'c0000003-0003-4000-8000-000000000003', member_id: m[1].id, title: COUPON_TITLE, amount: COUPON_AMOUNT, status: 'available', issued_at: '2026-09-30T13:20:00+09:00', used_at: null },
+      { id: 'c0000004-0004-4000-8000-000000000004', member_id: m[2].id, title: COUPON_TITLE, amount: COUPON_AMOUNT, status: 'available', issued_at: '2026-12-10T16:40:00+09:00', used_at: null },
+      { id: 'c0000005-0005-4000-8000-000000000005', member_id: m[4].id, title: COUPON_TITLE, amount: COUPON_AMOUNT, status: 'used', issued_at: '2026-09-15T14:00:00+09:00', used_at: '2026-10-02T17:20:00+09:00' }
+    ];
+    var h = [], n = 0;
+    function H(mi, type, sd, pd, note, at) {
+      n++;
+      h.push({ id: 'h' + String(n).padStart(7, '0') + '-0000-4000-8000-000000000000', member_id: m[mi].id, type: type, stamp_delta: sd, point_delta: pd, note: note, created_at: at });
+    }
+    H(0, 'stamp_add', 1, 200, '커트 + 클리닉', '2026-12-23T18:40:00+09:00');
+    H(2, 'stamp_add', 1, 200, '뿌리 염색', '2026-12-23T15:10:00+09:00');
+    H(1, 'stamp_add', 1, 200, '애쉬 브라운 컬러', '2026-12-22T19:05:00+09:00');
+    H(3, 'stamp_add', 1, 200, '커트 + 다운펌', '2026-12-21T14:20:00+09:00');
+    H(4, 'stamp_add', 1, 200, '학생 커트', '2026-12-20T11:30:00+09:00');
+    H(0, 'stamp_add', 1, 200, '커트', '2026-12-12T12:15:00+09:00');
+    H(2, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-12-10T16:40:00+09:00');
+    H(1, 'stamp_add', 1, 200, '클리닉', '2026-12-08T14:40:00+09:00');
+    H(3, 'stamp_add', 1, 200, '커트', '2026-12-05T19:30:00+09:00');
+    H(1, 'coupon_use', 0, 0, COUPON_TITLE + ' 사용', '2026-12-03T15:00:00+09:00');
+    H(4, 'stamp_add', 1, 200, '앞머리 정리', '2026-12-01T16:00:00+09:00');
+    H(2, 'coupon_use', 0, 0, COUPON_TITLE + ' 사용', '2026-11-26T18:05:00+09:00');
+    H(1, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-11-22T16:10:00+09:00');
+    H(0, 'stamp_add', 1, 200, '뿌리 염색', '2026-11-20T13:50:00+09:00');
+    H(3, 'stamp_add', 1, 200, '커트 + 스타일링', '2026-11-19T17:10:00+09:00');
+    H(3, 'member_create', 0, 0, '신규 회원 등록', '2026-11-10T10:30:00+09:00');
+    H(0, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-10-18T15:20:00+09:00');
+    H(4, 'coupon_use', 0, 0, COUPON_TITLE + ' 사용', '2026-10-02T17:20:00+09:00');
+    H(1, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-09-30T13:20:00+09:00');
+    H(4, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-09-15T14:00:00+09:00');
+    H(0, 'member_create', 0, 0, '신규 회원 등록', '2026-08-12T11:00:00+09:00');
+    H(1, 'member_create', 0, 0, '신규 회원 등록', '2026-05-08T14:30:00+09:00');
+    H(4, 'member_create', 0, 0, '신규 회원 등록', '2026-04-02T16:00:00+09:00');
+    H(2, 'member_create', 0, 0, '신규 회원 등록', '2026-03-21T12:00:00+09:00');
+    return { members: m, coupons: c, history: h };
+  }
+
+  function ensureLocalLoaded() {
+    if (localLoaded) return;
+    localLoaded = true;
+    try {
+      var rm = localStorage.getItem(KEY_MEMBERS);
+      if (rm !== null) {
+        var pm = JSON.parse(rm), pc = JSON.parse(localStorage.getItem(KEY_COUPONS) || '[]'), ph = JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]');
+        members = Array.isArray(pm) ? pm : [];
+        coupons = Array.isArray(pc) ? pc : [];
+        history = Array.isArray(ph) ? ph : [];
+        return;
+      }
+    } catch (e) {}
+    var seed = previewSeedData();
+    members = seed.members; coupons = seed.coupons; history = seed.history;
+    saveLocal();
+  }
+
+  /* 로컬 미리보기 동작 — SQL RPC 함수들과 같은 규칙으로 동작합니다. */
+  function localAddStamp(memberId, count, note) {
+    var m = memberById(memberId); if (!m) throw new Error('회원을 찾을 수 없습니다.');
+    var t = Date.now();
+    var total = toInt(m.stamps, 0) + count;
+    var rounds = Math.floor(total / 10);
+    m.stamps = total % 10;
+    m.points = toInt(m.points, 0) + count * POINT_PER_STAMP;
+    m.updated_at = new Date(t).toISOString();
+    history.unshift({ id: uid('h'), member_id: m.id, type: 'stamp_add', stamp_delta: count, point_delta: count * POINT_PER_STAMP, note: note || ('스탬프 ' + count + '개 적립'), created_at: new Date(t + 1).toISOString() });
+    var lastCoupon = null;
+    for (var i = 0; i < rounds; i++) {
+      var cid = uid('c');
+      coupons.unshift({ id: cid, member_id: m.id, title: COUPON_TITLE, amount: COUPON_AMOUNT, status: 'available', issued_at: new Date(t + 2 + i).toISOString(), used_at: null });
+      history.unshift({ id: uid('h'), member_id: m.id, type: 'coupon_issue', stamp_delta: 0, point_delta: 0, note: '스탬프 10개 달성 자동 발급', created_at: new Date(t + 10 + i).toISOString() });
+      lastCoupon = cid;
+    }
+    if (lastCoupon) freshCouponId = lastCoupon;
+    saveLocal();
+    return { coupons_issued: rounds };
+  }
+  function localUsePoints(memberId, amount, note) {
+    var m = memberById(memberId); if (!m) throw new Error('회원을 찾을 수 없습니다.');
+    if (amount > toInt(m.points, 0)) throw new Error('보유 포인트가 부족합니다. (보유 ' + fmtNum(m.points) + 'P)');
+    m.points = toInt(m.points, 0) - amount;
+    m.updated_at = nowIso();
+    history.unshift({ id: uid('h'), member_id: m.id, type: 'point_use', stamp_delta: 0, point_delta: -amount, note: note || ('포인트 ' + amount + 'P 사용'), created_at: nowIso() });
+    saveLocal();
+    return { points: m.points };
+  }
+  function localUseCoupon(couponId) {
+    var c = null;
+    for (var i = 0; i < coupons.length; i++) if (coupons[i].id === couponId) c = coupons[i];
+    if (!c) throw new Error('쿠폰을 찾을 수 없습니다.');
+    if (c.status !== 'available') throw new Error('이미 사용 완료된 쿠폰입니다.');
+    c.status = 'used';
+    c.used_at = nowIso();
+    history.unshift({ id: uid('h'), member_id: c.member_id, type: 'coupon_use', stamp_delta: 0, point_delta: 0, note: (c.title || COUPON_TITLE) + ' 사용', created_at: c.used_at });
+    saveLocal();
+    return { status: 'used' };
+  }
+  function localIssueCoupon(memberId, note) {
+    var m = memberById(memberId); if (!m) throw new Error('회원을 찾을 수 없습니다.');
+    var c = { id: uid('c'), member_id: m.id, title: COUPON_TITLE, amount: COUPON_AMOUNT, status: 'available', issued_at: nowIso(), used_at: null };
+    coupons.unshift(c);
+    history.unshift({ id: uid('h'), member_id: m.id, type: 'coupon_issue', stamp_delta: 0, point_delta: 0, note: note || '무료 커트권 수동 발급', created_at: nowIso() });
+    freshCouponId = c.id;
+    saveLocal();
+    return { coupon_id: c.id };
+  }
+  function localCreateMember(name, phone, memo) {
+    for (var i = 0; i < members.length; i++) if (normalizePhone(members[i].phone) === phone) throw new Error('이미 같은 번호로 등록된 회원이 있습니다.');
+    var id = uuid();
+    var m = { id: id, name: name, phone: phone, stamps: 0, points: 0, memo: memo || '', created_at: nowIso(), updated_at: nowIso() };
+    members.push(m);
+    history.unshift({ id: uid('h'), member_id: id, type: 'member_create', stamp_delta: 0, point_delta: 0, note: '신규 회원 등록', created_at: nowIso() });
+    saveLocal();
+    return { member: m };
+  }
+  function localUpdateMember(id, patch) {
+    var m = memberById(id); if (!m) throw new Error('회원을 찾을 수 없습니다.');
+    if (patch.phone && patch.phone !== m.phone) {
+      for (var i = 0; i < members.length; i++) if (members[i].id !== id && normalizePhone(members[i].phone) === patch.phone) throw new Error('이미 같은 번호로 등록된 회원이 있습니다.');
+    }
+    m.name = patch.name; m.phone = patch.phone; m.memo = patch.memo;
+    m.updated_at = nowIso();
+    saveLocal();
+  }
+  function localDeleteMember(id) {
+    members = members.filter(function (m) { return m.id !== id; });
+    coupons = coupons.filter(function (c) { return c.member_id !== id; });
+    history = history.filter(function (h) { return h.member_id !== id; });
+    saveLocal();
+  }
+
+  /* ---------- 조회 도우미 ---------- */
+  function memberById(id) { for (var i = 0; i < members.length; i++) if (members[i].id === id) return members[i]; return null; }
+  function couponsOf(id) { return coupons.filter(function (c) { return c.member_id === id; }); }
+  function availableCoupons(id) {
+    return couponsOf(id).filter(function (c) { return c.status === 'available'; })
+      .sort(function (a, b) { return String(b.issued_at).localeCompare(String(a.issued_at)); });
+  }
+  function usedCoupons(id) {
+    return couponsOf(id).filter(function (c) { return c.status === 'used'; })
+      .sort(function (a, b) { return String(b.used_at || '').localeCompare(String(a.used_at || '')); });
+  }
+  function historyOf(id) { return history.filter(function (h) { return h.member_id === id; }); }
+  function roundsOf(id) { return historyOf(id).filter(function (h) { return h.type === 'coupon_issue'; }).length; }
+  function kindMeta(k) { return KIND_META[k] || { label: k, tone: '' }; }
+  function logDelta(h) {
+    switch (h.type) {
+      case 'stamp_add': return '+' + (h.stamp_delta || 0) + ' · +' + fmtNum(h.point_delta || 0) + 'P';
+      case 'point_use': return '-' + fmtNum(Math.abs(h.point_delta || 0)) + 'P';
+      case 'coupon_issue': return '무료권 +1매';
+      case 'coupon_use': return '무료권 사용';
+      case 'member_create': return '신규';
+      default: return '';
+    }
+  }
+  function stampsDots(m, extra) {
+    var out = '';
+    for (var i = 1; i <= STAMP_MAX; i++) out += '<span class="dot' + (i <= m.stamps ? ' on' : '') + '"></span>';
+    return '<span class="dots' + (extra ? ' ' + extra : '') + '" aria-hidden="true">' + out + '</span>';
+  }
+
+  /* ---------- 데이터 새로고침 (실DB ↔ 로컬 미리보기) ---------- */
+  function dbRefresh() {
+    var client = dbClient;
+    return Promise.all([
+      client.from('members').select('*').order('created_at', { ascending: true }),
+      client.from('coupons').select('*').order('issued_at', { ascending: false }),
+      client.from('history').select('*').order('created_at', { ascending: false }).limit(HISTORY_LIMIT)
+    ]).then(function (rs) {
+      for (var i = 0; i < rs.length; i++) if (rs[i].error) throw rs[i].error;
+      members = rs[0].data || [];
+      coupons = rs[1].data || [];
+      history = rs[2].data || [];
+    });
+  }
+
+  function refresh() {
+    var job;
+    if (dbMode) {
+      job = dbRefresh();
+    } else {
+      ensureLocalLoaded();
+      job = Promise.resolve();
+    }
+    return job.then(function () {
+      sortAll();
+      if (selectedId && !memberById(selectedId)) { selectedId = null; detailOpen = false; }
+      if (!selectedId && members.length) selectedId = members[0].id;
+      renderAll();
+      updateBodyLock();
+    });
   }
 
   /* ---------- 대시보드 ---------- */
   function computeStats() {
-    var avail = 0, pts = 0, vip = 0;
-    members.forEach(function (m) { avail += availableCouponCount(m); pts += m.points; if (m.tag === 'VIP' || m.tag === '단골') vip++; });
+    var avail = 0, pts = 0, withCoupon = 0;
+    members.forEach(function (m) {
+      pts += toInt(m.points, 0);
+      var a = availableCoupons(m.id).length;
+      avail += a;
+      if (a > 0) withCoupon++;
+    });
     var today = kstTodayKey(), month = kstMonthKey();
-    var todayStamps = 0, monthStamps = 0, monthUsed = 0, monthTreat = 0;
-    logs.forEach(function (l) {
-      if (l.kind === 'stamp' && kstDay(l.at) === today) todayStamps++;
-      if (kstMonth(l.at) === month) {
-        if (l.kind === 'stamp') { monthStamps++; monthTreat++; }
-        if (l.kind === 'coupon-used') { monthUsed++; monthTreat++; }
+    var todayStamps = 0, monthStamps = 0, monthUsed = 0;
+    history.forEach(function (h) {
+      if (h.type === 'stamp_add' && kstDay(h.created_at) === today) todayStamps++;
+      if (kstMonth(h.created_at) === month) {
+        if (h.type === 'stamp_add') monthStamps++;
+        if (h.type === 'coupon_use') monthUsed++;
       }
     });
-    return { count: members.length, avail: avail, pts: pts, vip: vip, todayStamps: todayStamps, monthStamps: monthStamps, monthUsed: monthUsed, monthTreat: monthTreat };
+    return { count: members.length, avail: avail, pts: pts, withCoupon: withCoupon, todayStamps: todayStamps, monthStamps: monthStamps, monthUsed: monthUsed, monthTreat: monthStamps + monthUsed };
   }
   function statTile(testid, label, value, unit, sub) {
     return '<div class="stat" data-testid="' + testid + '">' +
@@ -850,7 +984,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
   function renderStats() {
     var s = computeStats();
     $('#stats').innerHTML =
-      statTile('stat-customers', '등록 고객', fmtNum(s.count), '명', '단골·VIP ' + s.vip + '명') +
+      statTile('stat-customers', '등록 고객', fmtNum(s.count), '명', '무료권 보유 ' + s.withCoupon + '명') +
       statTile('stat-coupons', '무료 커트권', fmtNum(s.avail), '매', '사용 가능') +
       statTile('stat-points', '보유 포인트', fmtNum(s.pts), 'P', '전체 회원 합계') +
       statTile('stat-today', '오늘 스탬프', fmtNum(s.todayStamps), '건', '이번 달 ' + s.monthStamps + '건') +
@@ -859,20 +993,17 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
 
   /* ---------- 필터·검색 ---------- */
   function matchesFilter(m) {
-    if (filter === 'coupon') return availableCouponCount(m) > 0;
-    if (filter === 'near') return m.stamps >= STAMP_MAX - 2;
-    if (filter === 'vip') return m.tag === 'VIP' || m.tag === '단골';
+    if (filter === 'coupon') return availableCoupons(m.id).length > 0;
+    if (filter === 'near') return toInt(m.stamps, 0) >= STAMP_MAX - 2;
     return true;
   }
   function matchesQuery(m, q) {
     if (!q) return true;
     var ql = q.toLowerCase();
     var qd = digits(q);
-    if (m.name.toLowerCase().indexOf(ql) >= 0) return true;
-    if (m.no.toLowerCase().indexOf(ql) >= 0) return true;
-    if (m.designer.toLowerCase().indexOf(ql) >= 0) return true;
-    if (m.memo.toLowerCase().indexOf(ql) >= 0) return true;
-    if (m.tag.toLowerCase().indexOf(ql) >= 0) return true;
+    if (String(m.name || '').toLowerCase().indexOf(ql) >= 0) return true;
+    if (memberCode(m.id).toLowerCase().indexOf(ql) >= 0) return true;
+    if (String(m.memo || '').toLowerCase().indexOf(ql) >= 0) return true;
     if (qd && digits(m.phone).indexOf(qd) >= 0) return true;
     return false;
   }
@@ -882,9 +1013,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
   }
   function renderCounts() {
     $('#cnt-all').textContent = members.length;
-    $('#cnt-coupon').textContent = members.filter(function (m) { return availableCouponCount(m) > 0; }).length;
-    $('#cnt-near').textContent = members.filter(function (m) { return m.stamps >= STAMP_MAX - 2; }).length;
-    $('#cnt-vip').textContent = members.filter(function (m) { return m.tag === 'VIP' || m.tag === '단골'; }).length;
+    $('#cnt-coupon').textContent = members.filter(function (m) { return availableCoupons(m.id).length > 0; }).length;
+    $('#cnt-near').textContent = members.filter(function (m) { return toInt(m.stamps, 0) >= STAMP_MAX - 2; }).length;
   }
   function setFilterUI() {
     $all('.f-tab').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-filter') === filter ? 'true' : 'false'); });
@@ -892,56 +1022,43 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
 
   /* ---------- 고객 목록 ---------- */
   function rowHtml(m) {
-    var avail = availableCouponCount(m);
+    var avail = availableCoupons(m.id).length;
     var badges = '';
     if (avail > 0) badges += '<span class="badge sage">무료권 ' + avail + '</span>';
-    if (m.stamps >= STAMP_MAX - 2) badges += '<span class="badge amber">곧 달성</span>';
+    if (toInt(m.stamps, 0) >= STAMP_MAX - 2) badges += '<span class="badge amber">곧 달성</span>';
     return '<button type="button" class="m-row' + (m.id === selectedId ? ' sel' : '') + '" data-testid="member-row" data-id="' + esc(m.id) + '" aria-pressed="' + (m.id === selectedId ? 'true' : 'false') + '">' +
-      '<span class="m-top"><span class="m-name">' + esc(m.name) + '</span>' + tagPill(m.tag) + badges + '<span class="m-no mono">' + esc(m.no) + '</span></span>' +
-      '<span class="m-bottom">' + stampsDots(m) + '<span class="m-prog mono">' + m.stamps + '/10</span><span class="m-meta mono">' + fmtNum(m.points) + 'P</span>' + (m.designer ? '<span class="m-meta">' + esc(m.designer) + '</span>' : '') + '</span>' +
+      '<span class="m-top"><span class="m-name">' + esc(m.name) + '</span>' + badges + '<span class="m-no mono">' + esc(memberCode(m.id)) + '</span></span>' +
+      '<span class="m-bottom">' + stampsDots(m) + '<span class="m-prog mono">' + toInt(m.stamps, 0) + '/10</span><span class="m-meta mono">' + fmtNum(m.points) + 'P</span></span>' +
       '</button>';
-  }
-  function renderList() {
-    var list = filteredMembers();
-    if (!members.length) {
-      listEl.innerHTML = '<div class="list-empty"><b>등록된 고객이 없습니다</b><span>위의 ‘신규 고객’ 버튼으로 첫 고객을 등록해 보세요.</span></div>';
-      return;
-    }
-    if (!list.length) {
-      listEl.innerHTML = '<div class="list-empty"><b>조건에 맞는 고객이 없습니다</b><span>검색어를 지우거나 다른 필터를 선택해 보세요.</span></div>';
-      return;
-    }
-    listEl.innerHTML = list.map(rowHtml).join('');
   }
 
   /* ---------- 고객 상세 ---------- */
   function couponRowHtml(c) {
     if (c.status === 'available') {
       return '<div class="coupon' + (c.id === freshCouponId ? ' fresh' : '') + '" data-testid="coupon-item" data-status="available" data-id="' + esc(c.id) + '">' +
-        '<div class="cp-main"><span class="cp-title">' + esc(c.title) + '</span><span class="cp-val mono">' + fmtNum(c.value) + '원</span>' +
-        '<span class="cp-meta">발급 ' + fmtDate(c.issuedAt) + (c.auto ? ' · 자동 발급' : ' · 수동 발급') + '</span></div>' +
+        '<div class="cp-main"><span class="cp-title">' + esc(c.title || COUPON_TITLE) + '</span><span class="cp-val mono">' + fmtNum(c.amount || COUPON_AMOUNT) + '원</span>' +
+        '<span class="cp-meta">발급 ' + fmtDate(c.issued_at) + '</span></div>' +
         '<button type="button" class="btn soft sm" data-act="coupon-use" data-id="' + esc(c.id) + '" data-testid="coupon-use">사용 완료</button>' +
         '</div>';
     }
     return '<div class="coupon used" data-testid="coupon-item" data-status="used" data-id="' + esc(c.id) + '">' +
-      '<div class="cp-main"><span class="cp-title">' + esc(c.title) + '</span><span class="cp-val mono">' + fmtNum(c.value) + '원</span>' +
-      '<span class="cp-meta">사용 ' + fmtDate(c.usedAt) + ' · 발급 ' + fmtDate(c.issuedAt) + '</span></div>' +
+      '<div class="cp-main"><span class="cp-title">' + esc(c.title || COUPON_TITLE) + '</span><span class="cp-val mono">' + fmtNum(c.amount || COUPON_AMOUNT) + '원</span>' +
+      '<span class="cp-meta">사용 ' + fmtDate(c.used_at) + ' · 발급 ' + fmtDate(c.issued_at) + '</span></div>' +
       '<span class="cp-state">사용됨</span>' +
       '</div>';
   }
-  function histRowHtml(l) {
-    var meta = kindMeta(l.kind);
-    return '<li class="h-row" data-testid="hist-row">' +
-      '<span class="h-date mono">' + fmtDateTime(l.at) + '</span>' +
-      '<span class="h-body"><span class="h-label">' + esc(meta.label) + '</span>' + (l.note ? '<span class="h-note">' + esc(l.note) + '</span>' : '') + '</span>' +
-      '<span class="h-delta mono ' + meta.tone + '">' + esc(logDelta(l)) + '</span>' +
+  function histRowHtml(h) {
+    var meta = kindMeta(h.type);
+    return '<li class="h-row" data-testid="hist-row" data-type="' + esc(h.type) + '">' +
+      '<span class="h-date mono">' + fmtDateTime(h.created_at) + '</span>' +
+      '<span class="h-body"><span class="h-label">' + esc(meta.label) + '</span>' + (h.note ? '<span class="h-note">' + esc(h.note) + '</span>' : '') + '</span>' +
+      '<span class="h-delta mono ' + meta.tone + '">' + esc(logDelta(h)) + '</span>' +
       '</li>';
   }
   function renderDetail() {
     var prevScroll = detailEl.scrollTop;
     var prevId = detailEl.getAttribute('data-id') || '';
     var m = memberById(selectedId);
-    pendingTag = null;
     if (!m) {
       detailEl.setAttribute('data-id', '');
       detailEl.classList.remove('open');
@@ -950,9 +1067,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     }
     detailEl.setAttribute('data-id', m.id);
 
-    var avail = m.coupons.filter(function (c) { return c.status === 'available'; }).sort(function (a, b) { return String(b.issuedAt).localeCompare(String(a.issuedAt)); });
-    var used = m.coupons.filter(function (c) { return c.status === 'used'; }).sort(function (a, b) { return String(b.usedAt || '').localeCompare(String(a.usedAt || '')); });
-    var hist = logs.filter(function (l) { return l.memberId === m.id; });
+    var avail = availableCoupons(m.id);
+    var used = usedCoupons(m.id);
+    var hist = historyOf(m.id);
 
     var html = '<div class="d-inner">';
 
@@ -960,26 +1077,27 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     html += '<div class="d-head">' +
       '<button type="button" class="icon-btn d-back" data-act="back" data-testid="detail-close" aria-label="목록으로 돌아가기">' + ic('back') + '</button>' +
       '<div class="d-title">' +
-        '<div class="d-name-row"><h2 class="d-name" data-testid="d-name">' + esc(m.name) + '</h2>' + tagPill(m.tag) + '</div>' +
-        '<p class="d-sub"><span class="mono">' + esc(m.no) + '</span>' + (m.designer ? ' · 담당 ' + esc(m.designer) : '') + (m.phone ? ' · <span class="mono">' + esc(m.phone) + '</span>' : '') + '</p>' +
+        '<div class="d-name-row"><h2 class="d-name" data-testid="d-name">' + esc(m.name) + '</h2></div>' +
+        '<p class="d-sub"><span class="mono">' + esc(memberCode(m.id)) + '</span>' + (m.phone ? ' · <span class="mono">' + esc(fmtPhone(m.phone)) + '</span>' : '') + '</p>' +
       '</div>' +
       '</div>';
 
     /* 요약 3칸 */
     html += '<div class="d-stats">' +
-      '<div class="d-stat"><span class="ds-l">스탬프</span><span class="ds-v mono" data-testid="d-stamps">' + m.stamps + '<small>/10</small></span><span class="ds-dots">' + stampsDots(m, 'lg') + '</span></div>' +
-      '<div class="d-stat"><span class="ds-l">포인트</span><span class="ds-v mono" data-testid="d-points">' + fmtNum(m.points) + '<small>P</small></span><span class="ds-s">완료 라운드 ' + m.rounds + '회</span></div>' +
-      '<div class="d-stat"><span class="ds-l">무료 커트권</span><span class="ds-v mono" data-testid="d-coupons">' + avail.length + '<small>매</small></span><span class="ds-s">사용 가능</span></div>' +
+      '<div class="d-stat"><span class="ds-l">스탬프</span><span class="ds-v mono" data-testid="d-stamps">' + toInt(m.stamps, 0) + '<small>/10</small></span><span class="ds-dots">' + stampsDots(m, 'lg') + '</span></div>' +
+      '<div class="d-stat"><span class="ds-l">포인트</span><span class="ds-v mono" data-testid="d-points">' + fmtNum(m.points) + '<small>P</small></span><span class="ds-s">완료 라운드 ' + roundsOf(m.id) + '회</span></div>' +
+      '<div class="d-stat"><span class="ds-l">무료 커트권</span><span class="ds-v mono" data-testid="d-coupons">' + avail.length + '<small>매</small></span><span class="ds-s">사용 가능' + (used.length ? ' · 사용 완료 ' + used.length + '매' : '') + '</span></div>' +
       '</div>';
 
-    /* 스탬프 */
+    /* 스탬프 적립 */
     html += '<section class="d-sec">' +
-      '<h3 class="d-h">스탬프</h3>' +
+      '<h3 class="d-h">스탬프 적립</h3>' +
+      '<label class="field"><span class="f-l">시술 메모 (선택 · 이력에 함께 남아요)</span><input id="stamp-note" data-testid="stamp-note" type="text" maxlength="60" autocomplete="off" placeholder="예: 커트 + 클리닉"></label>' +
       '<div class="act-row">' +
-        '<button type="button" class="btn key grow" data-act="stamp-add" data-testid="stamp-add">' + ic('plus') + ' 스탬프 적립 <span class="btn-sub">+200P</span></button>' +
-        '<button type="button" class="btn soft" data-act="stamp-sub" data-testid="stamp-sub" aria-label="스탬프 1개 취소">' + ic('minus') + ' 1 취소</button>' +
+        '<button type="button" class="btn key grow" data-act="stamp-add" data-n="1" data-testid="stamp-add">' + ic('plus') + ' 스탬프 +1 <span class="btn-sub">+200P</span></button>' +
+        '<button type="button" class="btn soft grow" data-act="stamp-add" data-n="2" data-testid="stamp-add2">' + ic('plus') + ' 스탬프 +2 <span class="btn-sub">+400P</span></button>' +
       '</div>' +
-      '<p class="hint">10개를 채우면 18,000원 커트 기본권 1매가 자동 발급되고 스탬프는 0/10부터 다시 쌓입니다.</p>' +
+      '<p class="hint">10개를 채우면 18,000원 커트 기본권 1매가 자동 발급되고 스탬프는 0/10부터 다시 쌓입니다. 스탬프 1개당 200P도 함께 적립됩니다.</p>' +
       '</section>';
 
     /* 무료 커트권 */
@@ -990,20 +1108,18 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
       '<button type="button" class="btn soft full" data-act="coupon-issue" data-testid="coupon-issue">' + ic('plus') + ' 무료권 1매 수동 발급</button>' +
       '</section>';
 
-    /* 포인트 */
+    /* 포인트 차감 */
     html += '<section class="d-sec">' +
-      '<h3 class="d-h">포인트 <span class="h-count">보유 ' + fmtNum(m.points) + 'P</span></h3>' +
+      '<h3 class="d-h">포인트 차감 <span class="h-count">보유 ' + fmtNum(m.points) + 'P</span></h3>' +
       '<div class="quick-row" role="group" aria-label="빠른 금액">' +
-        QUICK_AMOUNTS.map(function (v) { return '<button type="button" class="chip mono" data-act="quick" data-v="' + v + '" data-testid="quick-' + v + '">+' + fmtNum(v) + 'P</button>'; }).join('') +
+        QUICK_AMOUNTS.map(function (v) { return '<button type="button" class="chip mono" data-act="quick" data-v="' + v + '" data-testid="quick-' + v + '">' + fmtNum(v) + 'P</button>'; }).join('') +
+        '<button type="button" class="chip mono" data-act="quick" data-v="all" data-testid="quick-all">전액</button>' +
       '</div>' +
       '<div class="pt-grid">' +
-        '<label class="field"><span class="f-l">금액 (P)</span><input id="point-amount" data-testid="point-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1000"></label>' +
-        '<label class="field"><span class="f-l">사유 메모</span><input id="point-note" data-testid="point-note" type="text" autocomplete="off" maxlength="40" placeholder="예: 염색 시술, 후기 보너스"></label>' +
+        '<label class="field"><span class="f-l">차감할 포인트 (P)</span><input id="point-amount" data-testid="point-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1000"></label>' +
+        '<label class="field"><span class="f-l">사유 메모</span><input id="point-note" data-testid="point-note" type="text" autocomplete="off" maxlength="40" placeholder="예: 염색 시술 결제"></label>' +
       '</div>' +
-      '<div class="act-row">' +
-        '<button type="button" class="btn key grow" data-act="point-add" data-testid="point-add">포인트 적립</button>' +
-        '<button type="button" class="btn soft grow" data-act="point-sub" data-testid="point-sub">포인트 차감</button>' +
-      '</div>' +
+      '<div class="act-row"><button type="button" class="btn key full" data-act="point-use" data-testid="point-use">포인트 차감</button></div>' +
       '<p class="err" id="point-err" data-testid="point-err" hidden></p>' +
       '</section>';
 
@@ -1012,19 +1128,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
       '<h3 class="d-h">고객 정보</h3>' +
       '<div class="fgrid">' +
         '<label class="field"><span class="f-l">이름 *</span><input id="f-name" data-testid="field-name" type="text" maxlength="20" autocomplete="off" value="' + esc(m.name) + '"></label>' +
-        '<label class="field"><span class="f-l">전화번호</span><input id="f-phone" data-testid="field-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" value="' + esc(m.phone) + '"></label>' +
-        '<label class="field"><span class="f-l">회원번호</span><input id="f-no" data-testid="field-no" class="mono" type="text" maxlength="10" autocomplete="off" value="' + esc(m.no) + '"></label>' +
-        '<label class="field"><span class="f-l">담당 디자이너</span><span class="sel-wrap"><select id="f-designer" data-testid="field-designer">' + designerOptions(m.designer) + '</select><svg class="ic sel-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>' +
-        '<label class="field" id="f-designer-custom-wrap"' + (isCustomDesigner(m.designer) ? '' : ' hidden') + '><span class="f-l">디자이너 직접 입력</span><input id="f-designer-custom" data-testid="field-designer-custom" type="text" maxlength="20" autocomplete="off" value="' + esc(isCustomDesigner(m.designer) ? m.designer : '') + '"></label>' +
-        '<div class="field field-full"><span class="f-l">고객 태그</span>' +
-          '<div class="tag-row" role="radiogroup" aria-label="고객 태그">' +
-            TAGS.map(function (t) {
-              var on = t === m.tag;
-              return '<button type="button" class="tag-btn' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="tag" data-tag="' + esc(t) + '" data-testid="tag-' + esc(t) + '"><span class="tag ' + TAG_CLASS[t] + '"><i></i>' + esc(t) + '</span></button>';
-            }).join('') +
-          '</div>' +
-        '</div>' +
-        '<label class="field field-full"><span class="f-l">시술 메모</span><textarea id="f-memo" data-testid="field-memo" rows="3" maxlength="300" placeholder="모발 상태, 약제·레시피, 선호 스타일">' + esc(m.memo) + '</textarea></label>' +
+        '<label class="field"><span class="f-l">전화번호 *</span><input id="f-phone" data-testid="field-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="off" value="' + esc(fmtPhone(m.phone)) + '"></label>' +
+        '<label class="field field-full"><span class="f-l">시술 메모</span><textarea id="f-memo" data-testid="field-memo" rows="3" maxlength="300" placeholder="모발 상태, 약제·레시피, 선호 스타일">' + esc(m.memo || '') + '</textarea></label>' +
       '</div>' +
       '<p class="err" id="f-err" data-testid="f-err" hidden></p>' +
       '<div class="act-row save-row"><span class="dirty-note" id="dirty-note"></span><button type="button" class="btn key" data-act="save-member" data-testid="save-member">저장</button></div>' +
@@ -1046,22 +1151,23 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
   }
 
   /* ---------- 최근 활동 ---------- */
-  function logRowHtml(l) {
-    var meta = kindMeta(l.kind);
+  function logRowHtml(h) {
+    var m = memberById(h.member_id);
+    var meta = kindMeta(h.type);
     return '<div class="log-row" data-testid="log-row">' +
       '<div class="lg-main">' +
-        '<div class="lg-top"><span class="lg-name">' + esc(l.memberName || '고객') + '</span>' + (l.memberNo ? '<span class="lg-no mono">' + esc(l.memberNo) + '</span>' : '') + '<span class="lg-label">' + esc(meta.label) + '</span></div>' +
-        (l.note ? '<p class="lg-note">' + esc(l.note) + '</p>' : '') +
+        '<div class="lg-top"><span class="lg-name">' + esc(m ? m.name : '고객') + '</span>' + (m ? '<span class="lg-no mono">' + esc(memberCode(m.id)) + '</span>' : '') + '<span class="lg-label">' + esc(meta.label) + '</span></div>' +
+        (h.note ? '<p class="lg-note">' + esc(h.note) + '</p>' : '') +
       '</div>' +
-      '<div class="lg-side"><span class="lg-delta mono ' + meta.tone + '">' + esc(logDelta(l)) + '</span><span class="lg-time mono">' + fmtDateTime(l.at) + '</span></div>' +
+      '<div class="lg-side"><span class="lg-delta mono ' + meta.tone + '">' + esc(logDelta(h)) + '</span><span class="lg-time mono">' + fmtDateTime(h.created_at) + '</span></div>' +
       '</div>';
   }
   function renderLogs() {
-    var list = logsExpanded ? logs : logs.slice(0, LOG_PREVIEW);
+    var list = logsExpanded ? history : history.slice(0, LOG_PREVIEW);
     $('#log-list').innerHTML = list.length ? list.map(logRowHtml).join('') : '<p class="empty-line" style="padding:14px 12px">아직 활동 기록이 없습니다.</p>';
     var tg = $('#logs-toggle');
-    tg.hidden = logs.length <= LOG_PREVIEW;
-    tg.textContent = logsExpanded ? '접기' : '전체 보기 (' + logs.length + '건)';
+    tg.hidden = history.length <= LOG_PREVIEW;
+    tg.textContent = logsExpanded ? '접기' : '전체 보기 (' + history.length + '건)';
   }
 
   /* ---------- 전체 렌더 ---------- */
@@ -1073,11 +1179,46 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     renderLogs();
     freshCouponId = null;
   }
+  function renderList() {
+    var list = filteredMembers();
+    if (!members.length) {
+      listEl.innerHTML = '<div class="list-empty"><b>등록된 고객이 없습니다</b><span>위의 ‘신규 고객’ 버튼으로 첫 고객을 등록해 보세요.</span></div>';
+      return;
+    }
+    if (!list.length) {
+      listEl.innerHTML = '<div class="list-empty"><b>조건에 맞는 고객이 없습니다</b><span>검색어를 지우거나 다른 필터를 선택해 보세요.</span></div>';
+      return;
+    }
+    listEl.innerHTML = list.map(rowHtml).join('');
+  }
 
-  /* ---------- 시트·락 ---------- */
+  /* ---------- 잠금 ---------- */
   function updateBodyLock() {
     var locked = !!openModal || (isMobile() && detailOpen && !!memberById(selectedId));
     document.body.classList.toggle('sheet-open', locked);
+  }
+
+  /* ---------- 화면 전환 ---------- */
+  function setScreen(name) {
+    $('#bootScreen').hidden = name !== 'boot';
+    $('#authScreen').hidden = name !== 'auth';
+    $('#appMain').hidden = name !== 'app';
+    document.body.classList.toggle('is-auth', name !== 'app');
+    if (name === 'app') updateBodyLock();
+  }
+  function showBanner(kind) {
+    var el = $('#dbBanner');
+    if (kind === 'preview') {
+      el.hidden = false; el.className = 'db-banner preview';
+      el.textContent = isDemoMode()
+        ? '미리보기 모드 (?demo=1) · 로컬 샘플 데이터로 동작 중입니다 (실DB에는 저장되지 않아요)'
+        : 'DB 연결 대기 중 (설정값 입력 시 실DB 연동) · 지금은 로컬 미리보기 모드입니다 (이 브라우저에만 저장)';
+    } else if (kind === 'db') {
+      el.hidden = false; el.className = 'db-banner live';
+      el.textContent = 'Supabase 실DB 연결됨 · 로그인한 사장님만 읽고 쓸 수 있습니다';
+    } else {
+      el.hidden = true; el.textContent = '';
+    }
   }
 
   /* ---------- 확인 시트 ---------- */
@@ -1101,207 +1242,198 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     updateBodyLock();
   }
 
-  /* ---------- 액션: 스탬프 ---------- */
-  function doStampAdd() {
-    var m = memberById(selectedId); if (!m) return;
-    var at = nowIso();
-    m.stamps += 1;
-    m.points += POINT_PER_STAMP;
-    addLog({ at: at, kind: 'stamp', memberId: m.id, memberName: m.name, memberNo: m.no });
-    if (m.stamps >= STAMP_MAX) {
-      m.stamps = 0;
-      m.rounds += 1;
-      var issued = { id: uid('c'), title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: at, status: 'available', usedAt: null, auto: true };
-      m.coupons.unshift(issued);
-      addLog({ at: at, kind: 'coupon-issued', memberId: m.id, memberName: m.name, memberNo: m.no, note: '스탬프 10개 달성 자동 발급' });
-      freshCouponId = issued.id;
-      persist();
-      renderAll();
-      toast('스탬프 10개 달성! 18,000원 커트 기본권 1매를 발급했습니다.');
-      return;
-    }
-    persist();
-    renderAll();
-    toast('스탬프를 적립했습니다. (' + m.stamps + '/10 · +200P)');
-  }
-
-  function doStampCancel() {
-    var m = memberById(selectedId); if (!m) return;
-    var at = nowIso();
-    if (m.stamps > 0) {
-      m.stamps -= 1;
-      var lost = Math.min(POINT_PER_STAMP, m.points);
-      m.points -= lost;
-      addLog({ at: at, kind: 'stamp-cancel', memberId: m.id, memberName: m.name, memberNo: m.no, note: '오입력 보정' });
-      persist();
-      renderAll();
-      toast('스탬프 1개를 취소했습니다. (' + m.stamps + '/10' + (lost ? ' · -' + lost + 'P' : '') + ')');
-      return;
-    }
-    if (m.rounds > 0) {
-      var auto = null;
-      for (var i = 0; i < m.coupons.length; i++) {
-        if (m.coupons[i].auto && m.coupons[i].status === 'available') { auto = m.coupons[i]; break; }
-      }
-      if (!auto) { toast('자동 발급된 무료권이 이미 사용되어 되돌릴 수 없습니다.'); return; }
-      m.coupons = m.coupons.filter(function (c) { return c.id !== auto.id; });
-      m.rounds -= 1;
-      m.stamps = STAMP_MAX - 1;
-      var lost2 = Math.min(POINT_PER_STAMP, m.points);
-      m.points -= lost2;
-      addLog({ at: at, kind: 'stamp-cancel', memberId: m.id, memberName: m.name, memberNo: m.no, note: '스탬프 10개 달성 취소 · 자동 발급 무료권 회수' });
-      persist();
-      renderAll();
-      toast('10개 달성을 되돌렸습니다. 스탬프 9/10 · 자동 발급 무료권 1매를 회수했습니다.');
-      return;
-    }
-    toast('취소할 스탬프가 없습니다.');
-  }
-
-  /* ---------- 액션: 포인트 ---------- */
+  /* ---------- 액션 공통 ---------- */
+  function setBusy(b) { busy = b; }
   function showErr(id, msg) {
     var el = $('#' + id);
     if (!el) return;
     el.textContent = msg;
     el.hidden = false;
   }
-  function doPoint(dir) {
-    var m = memberById(selectedId); if (!m) return;
+  function hideErr(id) {
+    var el = $('#' + id);
+    if (el) { el.hidden = true; el.textContent = ''; }
+  }
+  function markDirty() {
+    var n = $('#dirty-note');
+    if (n) n.textContent = '저장하지 않은 변경사항';
+  }
+
+  /* ---------- 액션: 스탬프 적립 (+1 / +2) ---------- */
+  function doStampAdd(count) {
+    var m = memberById(selectedId); if (!m || busy) return;
+    var noteEl = $('#stamp-note');
+    var note = noteEl ? noteEl.value.trim().slice(0, 60) : '';
+    setBusy(true);
+    var job;
+    if (dbMode) {
+      job = dbClient.rpc('admin_add_stamp', { p_member_id: m.id, p_count: count, p_note: note }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    } else {
+      job = Promise.resolve().then(function () { return localAddStamp(m.id, count, note); });
+    }
+    job.then(function (res) {
+      var issued = res && res.coupons_issued ? Number(res.coupons_issued) : 0;
+      return refresh().then(function () { return issued; });
+    }).then(function (issued) {
+      var mm = memberById(m.id);
+      if (issued > 0) {
+        if (dbMode && mm) {
+          var av = availableCoupons(mm.id);
+          if (av.length) { freshCouponId = av[0].id; renderDetail(); freshCouponId = null; }
+        }
+        toast('스탬프 10개 달성! 18,000원 커트 기본권 ' + issued + '매를 발급했습니다.' + (mm ? ' (' + toInt(mm.stamps, 0) + '/10)' : ''));
+      } else if (mm) {
+        toast('스탬프 ' + count + '개를 적립했습니다. (' + toInt(mm.stamps, 0) + '/10 · +' + fmtNum(count * POINT_PER_STAMP) + 'P)');
+      }
+    }).catch(function (e) {
+      toast(errMsg(e));
+    }).then(function () { setBusy(false); });
+  }
+
+  /* ---------- 액션: 포인트 차감 ---------- */
+  function doUsePoints() {
+    var m = memberById(selectedId); if (!m || busy) return;
     var amtEl = $('#point-amount'), noteEl = $('#point-note');
     var raw = digits(amtEl.value);
     var amount = parseInt(raw, 10);
-    if (!raw || !isFinite(amount) || amount <= 0) { showErr('point-err', '적립·차감할 포인트 금액을 숫자로 입력해 주세요.'); amtEl.focus(); return; }
+    hideErr('point-err');
+    if (!raw || !isFinite(amount) || amount <= 0) { showErr('point-err', '차감할 포인트 금액을 숫자로 입력해 주세요.'); amtEl.focus(); return; }
     if (amount > 1000000) { showErr('point-err', '한 번에 1,000,000P 이하로 입력해 주세요.'); amtEl.focus(); return; }
-    if (dir < 0 && amount > m.points) { showErr('point-err', '보유 포인트(' + fmtNum(m.points) + 'P)가 부족합니다.'); amtEl.focus(); return; }
+    if (amount > toInt(m.points, 0)) { showErr('point-err', '보유 포인트(' + fmtNum(m.points) + 'P)보다 많이 차감할 수 없습니다.'); amtEl.focus(); return; }
     var note = noteEl.value.trim().slice(0, 40);
-    var at = nowIso();
-    if (dir > 0) {
-      m.points += amount;
-      addLog({ at: at, kind: 'point-add', memberId: m.id, memberName: m.name, memberNo: m.no, amount: amount, note: note || '직접 적립' });
+    setBusy(true);
+    var job;
+    if (dbMode) {
+      job = dbClient.rpc('admin_use_points', { p_member_id: m.id, p_amount: amount, p_note: note }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
     } else {
-      m.points -= amount;
-      addLog({ at: at, kind: 'point-use', memberId: m.id, memberName: m.name, memberNo: m.no, amount: amount, note: note || '직접 차감' });
+      job = Promise.resolve().then(function () { return localUsePoints(m.id, amount, note); });
     }
-    persist();
-    renderAll();
-    toast(fmtNum(amount) + 'P를 ' + (dir > 0 ? '적립' : '차감') + '했습니다. (보유 ' + fmtNum(m.points) + 'P)');
+    job.then(refresh).then(function () {
+      var mm = memberById(m.id);
+      toast(fmtNum(amount) + 'P를 차감했습니다. (보유 ' + fmtNum(mm ? mm.points : 0) + 'P)');
+    }).catch(function (e) {
+      showErr('point-err', errMsg(e));
+    }).then(function () { setBusy(false); });
   }
 
-  /* ---------- 액션: 무료권 ---------- */
+  /* ---------- 액션: 무료 커트권 사용 ---------- */
   function askUseCoupon(couponId) {
     var m = memberById(selectedId); if (!m) return;
     var c = null;
-    for (var i = 0; i < m.coupons.length; i++) if (m.coupons[i].id === couponId) c = m.coupons[i];
+    for (var i = 0; i < coupons.length; i++) if (coupons[i].id === couponId) c = coupons[i];
     if (!c || c.status !== 'available') return;
     openConfirm({
       title: '무료 커트권을 사용 완료로 바꿀까요?',
-      message: m.name + ' 고객의 ' + c.title + ' (' + fmtNum(c.value) + '원) 1매를 사용 처리합니다. 되돌릴 수 없습니다.',
+      message: m.name + ' 고객의 ' + (c.title || COUPON_TITLE) + ' (' + fmtNum(c.amount || COUPON_AMOUNT) + '원) 1매를 사용 처리합니다. 되돌릴 수 없습니다.',
       okLabel: '사용 완료',
       onOk: function () { useCoupon(couponId); }
     });
   }
   function useCoupon(couponId) {
-    var m = memberById(selectedId); if (!m) return;
-    var c = null;
-    for (var i = 0; i < m.coupons.length; i++) if (m.coupons[i].id === couponId) c = m.coupons[i];
-    if (!c || c.status !== 'available') return;
-    c.status = 'used';
-    c.usedAt = nowIso();
-    addLog({ kind: 'coupon-used', memberId: m.id, memberName: m.name, memberNo: m.no, note: '커트 기본권 사용' });
-    persist();
-    renderAll();
-    toast(m.name + ' 고객의 무료 커트권을 사용 처리했습니다.');
+    var m = memberById(selectedId); if (!m || busy) return;
+    setBusy(true);
+    var job;
+    if (dbMode) {
+      job = dbClient.rpc('admin_use_coupon', { p_coupon_id: couponId }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    } else {
+      job = Promise.resolve().then(function () { return localUseCoupon(couponId); });
+    }
+    job.then(refresh).then(function () {
+      toast(m.name + ' 고객의 무료 커트권을 사용 처리했습니다.');
+    }).catch(function (e) { toast(errMsg(e)); }).then(function () { setBusy(false); });
   }
   function issueCoupon() {
-    var m = memberById(selectedId); if (!m) return;
-    var c = { id: uid('c'), title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: nowIso(), status: 'available', usedAt: null, auto: false };
-    m.coupons.unshift(c);
-    addLog({ kind: 'coupon-issued', memberId: m.id, memberName: m.name, memberNo: m.no, note: '수동 발급' });
-    freshCouponId = c.id;
-    persist();
-    renderAll();
-    toast('18,000원 커트 기본권 1매를 수동 발급했습니다.');
+    var m = memberById(selectedId); if (!m || busy) return;
+    setBusy(true);
+    var job;
+    if (dbMode) {
+      job = dbClient.rpc('admin_issue_coupon', { p_member_id: m.id, p_note: '' }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    } else {
+      job = Promise.resolve().then(function () { return localIssueCoupon(m.id, ''); });
+    }
+    job.then(function () {
+      return refresh().then(function () {
+        if (dbMode) {
+          var av = availableCoupons(m.id);
+          if (av.length) { freshCouponId = av[0].id; renderDetail(); freshCouponId = null; }
+        }
+        toast('18,000원 커트 기본권 1매를 수동 발급했습니다.');
+      });
+    }).catch(function (e) { toast(errMsg(e)); }).then(function () { setBusy(false); });
   }
 
-  /* ---------- 액션: 정보 저장 ---------- */
-  function markDirty() {
-    var n = $('#dirty-note');
-    if (n) n.textContent = '저장하지 않은 변경사항';
-  }
-  function toggleCustom(wrapId, inputId, show) {
-    var w = $('#' + wrapId), i = $('#' + inputId);
-    if (!w) return;
-    w.hidden = !show;
-    if (show && i) setTimeout(function () { i.focus(); }, 30);
-  }
+  /* ---------- 액션: 고객 정보 저장 ---------- */
   function saveMember() {
-    var m = memberById(selectedId); if (!m) return;
+    var m = memberById(selectedId); if (!m || busy) return;
     var nameEl = $('#f-name');
     var name = nameEl.value.trim();
+    hideErr('f-err');
     if (!name) { showErr('f-err', '이름을 입력해 주세요.'); nameEl.focus(); return; }
-    var phone = digits($('#f-phone').value);
-    var phoneFmt = phone ? fmtPhone(phone) : '';
-    var noRaw = $('#f-no').value.trim().toUpperCase();
-    var no = noRaw || m.no;
-    if (!/^BG-\d{3,6}$/.test(no)) { showErr('f-err', '회원번호는 BG-0001 형식으로 입력해 주세요.'); $('#f-no').focus(); return; }
-    var dup = members.filter(function (x) { return x.id !== m.id && x.no === no; })[0];
-    if (dup) { showErr('f-err', '이미 ' + dup.name + ' 고객이 사용 중인 회원번호입니다.'); $('#f-no').focus(); return; }
-    var sel = $('#f-designer').value;
-    var designer = sel === CUSTOM ? $('#f-designer-custom').value.trim() : sel;
-    if (sel === CUSTOM && !designer) { showErr('f-err', '담당 디자이너 이름을 입력해 주세요.'); $('#f-designer-custom').focus(); return; }
-    var tag = pendingTag || m.tag;
+    var phone = normalizePhone($('#f-phone').value);
+    if (!/^\d{10,11}$/.test(phone)) { showErr('f-err', '전화번호를 정확히 입력해 주세요. (예: 010-1234-5678)'); $('#f-phone').focus(); return; }
     var memo = $('#f-memo').value.trim();
-    m.name = name; m.phone = phoneFmt; m.no = no; m.designer = designer; m.tag = tag; m.memo = memo;
-    logs.forEach(function (l) { if (l.memberId === m.id) { l.memberName = m.name; l.memberNo = m.no; } });
-    pendingTag = null;
-    persist();
-    renderAll();
-    toast('고객 정보를 저장했습니다.');
+    setBusy(true);
+    var job;
+    if (dbMode) {
+      job = dbClient.from('members').update({ name: name, phone: phone, memo: memo }).eq('id', m.id).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    } else {
+      job = Promise.resolve().then(function () { localUpdateMember(m.id, { name: name, phone: phone, memo: memo }); });
+    }
+    job.then(refresh).then(function () {
+      toast('고객 정보를 저장했습니다.');
+    }).catch(function (e) {
+      showErr('f-err', errMsg(e));
+    }).then(function () { setBusy(false); });
   }
 
-  /* ---------- 액션: 삭제 ---------- */
+  /* ---------- 액션: 고객 삭제 ---------- */
   function askDelete() {
     var m = memberById(selectedId); if (!m) return;
     openConfirm({
       title: '고객을 삭제할까요?',
-      message: m.name + ' (' + m.no + ') 고객의 정보, 스탬프 ' + m.stamps + '개, 포인트 ' + fmtNum(m.points) + 'P, 사용 가능 무료권 ' + availableCouponCount(m) + '매가 모두 삭제됩니다. 되돌릴 수 없습니다.',
+      message: m.name + ' (' + memberCode(m.id) + ') 고객의 정보, 스탬프 ' + toInt(m.stamps, 0) + '개, 포인트 ' + fmtNum(m.points) + 'P, 무료권 ' + couponsOf(m.id).length + '매와 이력이 모두 삭제됩니다. 되돌릴 수 없습니다.',
       okLabel: '삭제',
       danger: true,
       onOk: function () { deleteMember(m.id); }
     });
   }
   function deleteMember(id) {
-    var m = memberById(id); if (!m) return;
-    addLog({ kind: 'member-delete', memberId: m.id, memberName: m.name, memberNo: m.no, note: '고객 정보 삭제' });
-    members = members.filter(function (x) { return x.id !== id; });
-    if (selectedId === id) selectedId = null;
-    detailOpen = false;
-    if (!isMobile() && members.length) selectedId = members[0].id;
-    persist();
-    renderAll();
-    updateBodyLock();
-    toast(m.name + ' 고객을 삭제했습니다.');
+    var m = memberById(id); if (!m || busy) return;
+    setBusy(true);
+    var job;
+    if (dbMode) {
+      job = dbClient.from('members').delete().eq('id', id).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    } else {
+      job = Promise.resolve().then(function () { localDeleteMember(id); });
+    }
+    job.then(refresh).then(function () {
+      toast(m.name + ' 고객을 삭제했습니다.');
+    }).catch(function (e) { toast(errMsg(e)); }).then(function () { setBusy(false); });
   }
 
   /* ---------- 신규 고객 ---------- */
-  function updateNewTagButtons() {
-    $all('#new-tag-row .tag-btn').forEach(function (b) {
-      var on = b.getAttribute('data-newtag') === pendingNewTag;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', on ? 'true' : 'false');
-    });
-  }
   function openNew() {
     var form = $('#new-form');
     form.reset();
-    pendingNewTag = '일반';
-    dupWarnPhone = '';
-    updateNewTagButtons();
-    $('#new-designer').value = DESIGNERS[0];
-    $('#new-designer-custom-wrap').hidden = true;
-    $('#new-err').hidden = true;
-    $('#new-err').textContent = '';
-    $('#new-no-preview').textContent = nextMemberNo();
+    hideErr('new-err');
     $('#new-overlay').hidden = false;
     openModal = 'new';
     updateBodyLock();
@@ -1312,54 +1444,58 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     if (openModal === 'new') openModal = null;
     updateBodyLock();
   }
-  function createMember(data) {
-    var no = nextMemberNo();
-    var m = { id: uid('m'), no: no, name: data.name, phone: data.phone, designer: data.designer, tag: data.tag, memo: data.memo, stamps: 0, rounds: 0, points: 0, coupons: [], createdAt: nowIso() };
-    members.push(m);
-    addLog({ kind: 'member-new', memberId: m.id, memberName: m.name, memberNo: m.no, note: '신규 고객 등록' + (m.designer ? ' · 담당 ' + m.designer : '') });
-    filter = 'all';
-    query = '';
-    $('#search').value = '';
-    $('#search-clear').hidden = true;
-    setFilterUI();
-    selectedId = m.id;
-    detailOpen = true;
-    persist();
-    renderAll();
-    updateBodyLock();
-    toast(m.name + ' 고객을 등록했습니다 (' + m.no + ').');
-  }
   function submitNew() {
+    if (busy) return;
     var nameEl = $('#new-name');
     var name = nameEl.value.trim();
+    hideErr('new-err');
     if (!name) { showErr('new-err', '이름을 입력해 주세요.'); nameEl.focus(); return; }
-    var phoneDigits = digits($('#new-phone').value);
-    var phone = phoneDigits ? fmtPhone(phoneDigits) : '';
-    if (phoneDigits) {
-      var dup = members.filter(function (x) { return digits(x.phone) === phoneDigits; })[0];
-      if (dup && dupWarnPhone !== phoneDigits) {
-        dupWarnPhone = phoneDigits;
-        showErr('new-err', '같은 번호로 등록된 고객이 있습니다: ' + dup.name + ' (' + dup.no + '). 그래도 등록하려면 ‘등록’을 한 번 더 눌러 주세요.');
-        return;
-      }
-    }
-    var sel = $('#new-designer').value;
-    var designer = sel === CUSTOM ? $('#new-designer-custom').value.trim() : sel;
-    if (sel === CUSTOM && !designer) { showErr('new-err', '담당 디자이너 이름을 입력해 주세요.'); $('#new-designer-custom').focus(); return; }
+    var phone = normalizePhone($('#new-phone').value);
+    if (!/^\d{10,11}$/.test(phone)) { showErr('new-err', '전화번호를 정확히 입력해 주세요. (예: 010-1234-5678)'); $('#new-phone').focus(); return; }
     var memo = $('#new-memo').value.trim();
-    closeNew();
-    createMember({ name: name, phone: phone, designer: designer, tag: pendingNewTag, memo: memo });
+    setBusy(true);
+    var btn = $('#new-submit');
+    btn.disabled = true; btn.textContent = '등록 중…';
+    var job;
+    if (dbMode) {
+      job = dbClient.rpc('admin_create_member', { p_name: name, p_phone: phone, p_memo: memo }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    } else {
+      job = Promise.resolve().then(function () { return localCreateMember(name, phone, memo); });
+    }
+    job.then(function (res) {
+      var newId = res && res.member && res.member.id;
+      closeNew();
+      filter = 'all';
+      query = '';
+      $('#search').value = '';
+      $('#search-clear').hidden = true;
+      setFilterUI();
+      if (newId) selectedId = newId;
+      detailOpen = true;
+      return refresh().then(function () {
+        var mm = newId ? memberById(newId) : null;
+        toast(name + ' 고객을 등록했습니다' + (mm ? ' (' + memberCode(mm.id) + ')' : '') + '.');
+      });
+    }).catch(function (e) {
+      showErr('new-err', errMsg(e));
+    }).then(function () {
+      btn.disabled = false; btn.textContent = '등록';
+      setBusy(false);
+    });
   }
 
   /* ---------- CSV 내보내기 ---------- */
   function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
   function exportCsv() {
     var header = ['회원번호', '이름', '전화번호', '담당 디자이너', '고객 태그', '스탬프(현재 라운드)', '완료 라운드', '보유 포인트', '사용 가능 무료권', '사용 완료 무료권', '시술 메모', '등록일'];
-    var sorted = members.slice().sort(function (a, b) { return String(a.no).localeCompare(String(b.no)); });
+    var sorted = members.slice().sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); });
     var rows = [header].concat(sorted.map(function (m) {
-      var avail = availableCouponCount(m);
-      var used = m.coupons.filter(function (c) { return c.status === 'used'; }).length;
-      return [m.no, m.name, m.phone, m.designer, m.tag, m.stamps, m.rounds, m.points, avail, used, m.memo, fmtDate(m.createdAt)];
+      var avail = availableCoupons(m.id).length;
+      var used = usedCoupons(m.id).length;
+      return [memberCode(m.id), m.name, fmtPhone(m.phone), '', '', toInt(m.stamps, 0), roundsOf(m.id), toInt(m.points, 0), avail, used, m.memo || '', fmtDate(m.created_at)];
     }));
     var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -1367,7 +1503,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     var ymd = kstTodayKey().replace(/-/g, '');
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'bomgyeol-crm-' + ymd + '.csv';
+    a.download = 'gyeongok-crm-' + ymd + '.csv';
     a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
@@ -1381,21 +1517,15 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     if (!t) return;
     var act = t.getAttribute('data-act');
     if (act === 'back') { detailOpen = false; detailEl.classList.remove('open'); updateBodyLock(); return; }
-    if (act === 'stamp-add') { doStampAdd(); return; }
-    if (act === 'stamp-sub') { doStampCancel(); return; }
+    if (act === 'stamp-add') { doStampAdd(Number(t.getAttribute('data-n')) || 1); return; }
     if (act === 'coupon-use') { askUseCoupon(t.getAttribute('data-id')); return; }
     if (act === 'coupon-issue') { issueCoupon(); return; }
-    if (act === 'point-add') { doPoint(1); return; }
-    if (act === 'point-sub') { doPoint(-1); return; }
-    if (act === 'quick') { var a = $('#point-amount'); if (a) { a.value = t.getAttribute('data-v'); } var e = $('#point-err'); if (e) e.hidden = true; return; }
-    if (act === 'tag') {
-      pendingTag = t.getAttribute('data-tag');
-      $all('.tag-btn', detailEl).forEach(function (b) {
-        var on = b.getAttribute('data-tag') === pendingTag;
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-checked', on ? 'true' : 'false');
-      });
-      markDirty();
+    if (act === 'point-use') { doUsePoints(); return; }
+    if (act === 'quick') {
+      var a = $('#point-amount');
+      var m = memberById(selectedId);
+      if (a) a.value = t.getAttribute('data-v') === 'all' ? String(m ? toInt(m.points, 0) : 0) : t.getAttribute('data-v');
+      hideErr('point-err');
       return;
     }
     if (act === 'save-member') { saveMember(); return; }
@@ -1405,14 +1535,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     var t = ev.target;
     if (!t || !t.id) return;
     if (t.id === 'f-phone') { var p = fmtPhone(t.value); if (t.value !== p) t.value = p; markDirty(); }
-    else if (t.id === 'point-amount') { var d = digits(t.value).slice(0, 9); if (t.value !== d) t.value = d; var e = $('#point-err'); if (e) e.hidden = true; }
-    else if (t.id === 'point-note') { var e2 = $('#point-err'); if (e2) e2.hidden = true; }
+    else if (t.id === 'point-amount') { var d = digits(t.value).slice(0, 9); if (t.value !== d) t.value = d; hideErr('point-err'); }
+    else if (t.id === 'point-note') { hideErr('point-err'); }
     else if (t.id.indexOf('f-') === 0) markDirty();
-  });
-  detailEl.addEventListener('change', function (ev) {
-    var t = ev.target;
-    if (!t || !t.id) return;
-    if (t.id === 'f-designer') { toggleCustom('f-designer-custom-wrap', 'f-designer-custom', t.value === CUSTOM); markDirty(); }
   });
 
   /* ---------- 이벤트: 목록·검색·필터 ---------- */
@@ -1465,18 +1590,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
     var t = ev.target;
     if (!t || !t.id) return;
     if (t.id === 'new-phone') { var p = fmtPhone(t.value); if (t.value !== p) t.value = p; }
-    if (t.id === 'new-name' || t.id === 'new-phone') dupWarnPhone = '';
-    $('#new-err').hidden = true;
-  });
-  $('#new-overlay').addEventListener('change', function (ev) {
-    var t = ev.target;
-    if (t && t.id === 'new-designer') toggleCustom('new-designer-custom-wrap', 'new-designer-custom', t.value === CUSTOM);
-  });
-  $('#new-tag-row').addEventListener('click', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('[data-newtag]') : null;
-    if (!b) return;
-    pendingNewTag = b.getAttribute('data-newtag');
-    updateNewTagButtons();
+    hideErr('new-err');
   });
 
   /* ---------- 키보드 ---------- */
@@ -1492,10 +1606,146 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
   var onMq = function () { if (!isMobile()) { detailEl.classList.remove('open'); } updateBodyLock(); };
   if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
 
+  /* =========================================================================
+     인증 · 부팅 (실DB 모드)
+     ========================================================================= */
+  var sdkPromise = null;
+  function loadSdk() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
+    if (sdkPromise) return sdkPromise;
+    sdkPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = SDK_URL;
+      s.async = true;
+      s.onload = function () {
+        if (window.supabase && window.supabase.createClient) resolve(window.supabase);
+        else { sdkPromise = null; reject(new Error('Supabase 모듈을 초기화하지 못했습니다.')); }
+      };
+      s.onerror = function () { sdkPromise = null; reject(new Error('Supabase 모듈을 불러오지 못했습니다.')); };
+      document.head.appendChild(s);
+    });
+    return sdkPromise;
+  }
+
+  function setLoginError(msg) {
+    var el = $('#login-err');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function mapAuthError(e) {
+    var m = (e && e.message) ? String(e.message) : '';
+    if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 올바르지 않습니다.';
+    if (/Email not confirmed/i.test(m)) return '이메일 인증이 아직 완료되지 않은 계정입니다. Supabase 대시보드에서 사용자를 확인해 주세요.';
+    if (/Too many requests|rate limit/i.test(m)) return '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.';
+    return m || '로그인 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';
+  }
+
+  function resetData() {
+    members = []; coupons = []; history = [];
+    selectedId = null; detailOpen = false; logsExpanded = false; freshCouponId = null;
+    confirmCtx = null; openModal = null;
+    $('#confirm-overlay').hidden = true;
+    $('#new-overlay').hidden = true;
+    $('#search').value = ''; query = ''; filter = 'all'; $('#search-clear').hidden = true;
+    setFilterUI();
+    renderAll();
+  }
+
+  function enterApp() {
+    $('#logout-btn').hidden = false;
+    showBanner('db');
+    setScreen('app');
+    return refresh().catch(function (e) {
+      toast('데이터를 불러오지 못했습니다: ' + errMsg(e));
+    });
+  }
+
+  function submitLogin(ev) {
+    ev.preventDefault();
+    if (!dbClient) return;
+    var rawId = $('#login-email').value.trim();
+    var pw = $('#login-password').value;
+    setLoginError('');
+    if (!rawId) { setLoginError('전화번호 또는 이메일을 입력해 주세요.'); $('#login-email').focus(); return; }
+    if (!pw) { setLoginError('비밀번호를 입력해 주세요.'); $('#login-password').focus(); return; }
+    var email = rawId;
+    if (email.indexOf('@') === -1) {
+      var digits = email.replace(/[^0-9]/g, '');
+      if (digits.length >= 8) email = digits + '@gy-hair.com';
+    }
+    var btn = $('#login-submit');
+    btn.disabled = true; btn.textContent = '로그인 중…';
+    dbClient.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+      if (r.error) throw r.error;
+      $('#login-password').value = '';
+      return enterApp();
+    }).catch(function (e) {
+      setLoginError(mapAuthError(e));
+    }).then(function () {
+      btn.disabled = false; btn.textContent = '로그인';
+    });
+  }
+
+  function logout() {
+    if (!dbMode || !dbClient) return;
+    dbClient.auth.signOut().catch(function () {}).then(function () {
+      resetData();
+      $('#logout-btn').hidden = true;
+      showBanner('none');
+      setScreen('auth');
+      setLoginError('');
+    });
+  }
+
+  function bootDb() {
+    setScreen('boot');
+    loadSdk().then(function (sdk) {
+      dbClient = sdk.createClient(
+        String(CFG.SUPABASE_URL).trim(),
+        String(CFG.SUPABASE_ANON_KEY).trim(),
+        { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }
+      );
+      dbClient.auth.onAuthStateChange(function (event) {
+        if (event === 'SIGNED_OUT') {
+          resetData();
+          $('#logout-btn').hidden = true;
+          showBanner('none');
+          setScreen('auth');
+        }
+      });
+      return dbClient.auth.getSession();
+    }).then(function (res) {
+      var session = res && res.data && res.data.session;
+      if (session) return enterApp();
+      setScreen('auth');
+    }).catch(function (e) {
+      setScreen('auth');
+      setLoginError('Supabase 연결에 실패했습니다. 설정값(URL·anon key)과 인터넷 연결을 확인해 주세요.');
+    });
+  }
+
   /* ---------- 시작 ---------- */
-  setFilterUI();
-  renderAll();
-  updateBodyLock();
+  function init() {
+    applyConfig();
+    $('#loginForm').addEventListener('submit', submitLogin);
+    $('#logout-btn').addEventListener('click', logout);
+
+    if (!dbMode) {
+      showBanner('preview');
+      setScreen('app');
+      ensureLocalLoaded();
+      sortAll();
+      if (!selectedId && members.length) selectedId = members[0].id;
+      renderAll();
+      updateBodyLock();
+      return;
+    }
+    bootDb();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>

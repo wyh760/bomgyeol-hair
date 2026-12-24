@@ -6,22 +6,15 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F7ECE3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1C1410" media="(prefers-color-scheme: dark)">
-<title>봄결 헤어샵 멤버십</title>
+<title>경옥 헤어샵 멤버십</title>
 <style>
 /*
-  own-look — 봄결 헤어샵 회원 멤버십
+  own-look — 회원 멤버십 (Supabase 실DB 연동 · 조회 전용)
 
-  이 페이지가 될 수 있는 것, 재질과 색이 서로 겹치지 않는 세 가지:
-  1) 미용실 커트보(가운)의 세이지 천 — 스치는 결이 보이는 세이지 그린 천 위에 흰 자수 스티치.
-  2) 봄볕 드는 살롱 창가의 살구빛 아크릴 멤버십 카드 — 살구에서 로즈골드로 넘어가는 반투명 아크릴 카드.
-  3) 살롱 진열장의 호박색 유리병 — 짙은 월넛 선반 위 반투명 호박 유리와 황동 라벨.
-
-  고른 것: 2) 살구빛 아크릴 멤버십 카드.
-  '봄결'이라는 이름과 헤어샵의 봄 기운에 맞춰, 바탕은 따뜻한 살구 크림(#F7ECE3),
-  멤버십 카드는 살구→로즈골드 그라데이션(#F9DAC0 → #D98E66), 도장·포인트·버튼에는
-  진한 로즈골드(#9A5238), 잔잔한 보조에는 세이지(#46614F)를 쓴다.
-  모든 것이 이 카드와 종이 티켓(쿠폰함) 위에 앉는다. 다크 모드는 같은 재질에 불을 낮춘
-  호박빛 어둠(#1C1410 바탕)으로 이어 간다.
+  재질과 색 (기존 앱과 동일):
+  바탕은 따뜻한 살구 크림(#F7ECE3), 멤버십 카드는 살구→로즈골드 그라데이션(#F9DAC0 → #D98E66),
+  도장·포인트·버튼에는 진한 로즈골드(#9A5238), 잔잔한 보조에는 세이지(#46614F).
+  다크 모드는 같은 재질에 불을 낮춘 호박빛 어둠(#1C1410 바탕).
   글자: 제목·회원 이름·도장 글자는 Hahmlet, 읽는 글은 Pretendard, 숫자·날짜는 JetBrains Mono.
 */
 
@@ -50,9 +43,10 @@ html, body { margin: 0; padding: 0; }
   --sage-deep: #46614F;
   --sage-soft: #DDE8DC;
 
+  --amber: #855612;
+  --amber-soft: #F6E7CC;
+
   --danger: #A93524;
-  --danger-fill: #B3402F;
-  --on-danger: #FFF6EE;
   --danger-soft: #FBE3DC;
 
   --card-shadow: 0 8px 24px rgb(120 70 40 / .07);
@@ -93,9 +87,10 @@ html, body { margin: 0; padding: 0; }
     --sage-deep: #B7D4BE;
     --sage-soft: #2F3D33;
 
+    --amber: #F3C27A;
+    --amber-soft: #443418;
+
     --danger: #FF9A88;
-    --danger-fill: #FF9A88;
-    --on-danger: #2A1710;
     --danger-soft: #43231E;
 
     --card-shadow: 0 10px 28px rgb(0 0 0 / .4);
@@ -127,7 +122,6 @@ body {
   overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
-body.sheet-open { overflow: hidden; }
 
 h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -149,7 +143,7 @@ input { font: inherit; color: var(--text); }
 .topbar-inner {
   max-width: 1080px; margin: 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 9px 16px 5px;
+  padding: 9px 16px 9px;
 }
 .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .brand-flower { color: var(--key); flex: 0 0 auto; }
@@ -159,57 +153,37 @@ input { font: inherit; color: var(--text); }
   white-space: nowrap;
 }
 .brand-text p { font-size: 11.5px; color: var(--quiet); line-height: 1.25; margin-top: 1px; }
-
-.seg {
-  flex: 0 0 auto;
-  display: inline-flex; gap: 2px; padding: 3px;
-  background: var(--surface-2); border-radius: 999px;
-}
-.seg button {
-  min-height: 44px; padding: 0 13px; border-radius: 999px;
-  font-size: 13.5px; font-weight: 600; color: var(--quiet); white-space: nowrap;
-  transition: background .15s ease, color .15s ease;
-}
-.seg button.on {
-  background: var(--key); color: var(--on-key); font-weight: 700;
-  box-shadow: 0 2px 8px rgb(122 66 40 / .25);
+.mode-pill {
+  flex: 0 0 auto; font-size: 12px; font-weight: 700; line-height: 1.3;
+  padding: 5px 11px; border-radius: 999px;
+  background: var(--sage-soft); color: var(--sage-deep); white-space: nowrap;
 }
 
-.member-strip {
-  max-width: 1080px; margin: 0 auto;
-  display: flex; gap: 8px; align-items: center;
-  padding: 4px 16px 10px;
-  overflow-x: auto; overscroll-behavior-x: contain;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+/* ---------- DB 상태 배너 ---------- */
+.db-banner {
+  max-width: 1080px; margin: 10px auto 0; padding: 9px 14px;
+  width: calc(100% - 32px);
+  border-radius: 12px;
+  background: var(--amber-soft); color: var(--amber);
+  font-size: 13px; font-weight: 700; line-height: 1.45; text-align: center;
 }
-.member-strip::-webkit-scrollbar { display: none; }
-.mchip {
-  flex: 0 0 auto;
-  display: inline-flex; align-items: center; gap: 7px;
-  min-height: 44px; padding: 0 14px; border-radius: 999px;
-  background: var(--surface); border: 1.5px solid var(--line);
-  font-size: 14.5px; font-weight: 700; color: var(--text); white-space: nowrap;
-  transition: background .15s ease, border-color .15s ease, transform .1s ease;
+@media (min-width: 900px) {
+  .db-banner { width: calc(100% - 48px); margin-top: 14px; }
 }
-.mchip:active { transform: scale(.97); }
-.mchip-meta { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600; color: var(--quiet); }
-.mchip.active { background: var(--key); border-color: var(--key); color: var(--on-key); }
-.mchip.active .mchip-meta { color: var(--on-key); opacity: .92; }
-.mchip-add { border-style: dashed; border-color: var(--key); color: var(--key); background: transparent; font-weight: 600; }
 
 /* ---------- 페이지 ---------- */
 .page {
   max-width: 1080px; margin: 0 auto;
   padding: 14px 16px calc(36px + env(safe-area-inset-bottom));
+  display: grid; gap: 14px;
 }
 .cols { display: grid; gap: 14px; }
 .col-a, .col-b { display: grid; gap: 14px; align-content: start; min-width: 0; }
 
 @media (min-width: 900px) {
-  .page { padding: 20px 24px calc(44px + env(safe-area-inset-bottom)); }
+  .page { padding: 20px 24px calc(44px + env(safe-area-inset-bottom)); gap: 18px; }
   .cols { grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: 18px; }
   .col-a, .col-b { gap: 18px; }
-  .topbar-inner, .member-strip { padding-left: 24px; padding-right: 24px; }
 }
 
 .card {
@@ -235,6 +209,51 @@ input { font: inherit; color: var(--text); }
   background: var(--sage-soft); color: var(--sage-deep); white-space: nowrap;
 }
 .badge.soft, .badge.empty { background: var(--surface-2); color: var(--quiet); }
+
+/* ---------- 조회 카드 ---------- */
+.lookup-card .sec-sub { margin-bottom: 12px; }
+.lookup-form { display: grid; gap: 9px; }
+.phone-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.phone-row input {
+  width: 100%; height: 54px; padding: 0 15px;
+  border: 1.5px solid transparent; border-radius: 15px;
+  background: var(--surface-2);
+  font-family: "JetBrains Mono", Pretendard, ui-monospace, monospace;
+  font-size: 17px; font-weight: 600; letter-spacing: .01em;
+  outline: none; appearance: none; -webkit-appearance: none;
+}
+.phone-row input::placeholder { color: var(--quiet); font-family: Pretendard, system-ui, sans-serif; font-weight: 500; font-size: 15px; opacity: .85; letter-spacing: 0; }
+.phone-row input:focus { border-color: var(--key); box-shadow: 0 0 0 3px rgb(154 82 56 / .16); }
+.lookup-btn {
+  min-height: 54px; padding: 0 20px; border-radius: 15px;
+  background: var(--key); color: var(--on-key);
+  font-size: 16px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap;
+  box-shadow: 0 8px 18px rgb(154 82 56 / .28);
+  transition: transform .12s ease, background .15s ease, opacity .15s ease;
+}
+.lookup-btn:hover { background: var(--key-deep); }
+.lookup-btn:active { transform: scale(.98); }
+.lookup-btn:disabled { opacity: .55; box-shadow: none; transform: none; }
+.lookup-hint { font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+.lookup-hint strong { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--text); font-weight: 700; }
+.form-msg {
+  font-size: 13.5px; font-weight: 600; line-height: 1.5;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--danger-soft); color: var(--danger);
+}
+
+/* ---------- 결과 머리 ---------- */
+.result-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; }
+.result-who { font-size: 14px; color: var(--quiet); line-height: 1.4; min-width: 0; }
+.result-who strong { font-family: Hahmlet, "Nanum Myeongjo", Georgia, serif; font-size: 16.5px; font-weight: 700; color: var(--text); }
+.btn-ghost {
+  flex: 0 0 auto; min-height: 40px; padding: 0 14px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--quiet);
+  font-size: 13px; font-weight: 600;
+  transition: border-color .15s ease, color .15s ease, transform .1s ease;
+}
+.btn-ghost:hover { border-color: var(--key); color: var(--key); }
+.btn-ghost:active { transform: scale(.97); }
 
 /* ---------- 멤버십 카드 ---------- */
 .hero { display: grid; gap: 9px; min-width: 0; }
@@ -272,43 +291,11 @@ input { font: inherit; color: var(--text); }
 .hero-stat strong { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
 .hero-hint { font-size: 13.5px; color: var(--quiet); padding: 0 4px; line-height: 1.5; }
 
-/* ---------- 매장 회원 현황 ---------- */
-.roster-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.roster-row {
-  width: 100%; text-align: left;
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 12px 14px; min-height: 64px;
-  border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface);
-  transition: border-color .15s ease, background .15s ease, transform .1s ease;
-}
-.roster-row:active { transform: scale(.99); }
-.roster-row.active { border-color: var(--key); background: var(--rose-wash); }
-.roster-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.roster-name { font-size: 15.5px; font-weight: 700; }
-.roster-no { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--quiet); }
-.roster-flag { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--key); white-space: nowrap; }
-.roster-stats { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--quiet); }
-.roster-stats b { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; font-weight: 700; color: var(--text); }
-.roster-add {
-  width: 100%; min-height: 46px; margin-top: 10px;
-  border-radius: 14px; border: 1.5px dashed var(--key);
-  color: var(--key); font-weight: 700; font-size: 14.5px;
-}
-
-/* ---------- 스탬프 보드 ---------- */
+/* ---------- 스탬프 보드 (조회 전용) ---------- */
 .stamp-card { position: relative; }
 .stamp-count { flex: 0 0 auto; font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--quiet); white-space: nowrap; }
 .stamp-count strong { font-size: 26px; font-weight: 700; color: var(--key); letter-spacing: -.02em; }
 .stamp-count span { font-size: 14px; margin-left: 2px; }
-
-.stamp-banner {
-  margin-bottom: 12px; padding: 10px 13px; border-radius: 14px;
-  background: var(--sage-soft); color: var(--sage-deep);
-  font-size: 13.5px; font-weight: 600; line-height: 1.45;
-  animation: bannerIn .4s cubic-bezier(.2,.9,.3,1.1) both;
-}
-.stamp-banner strong { font-weight: 800; }
-@keyframes bannerIn { 0% { transform: translateY(-6px) scale(.97); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 .stamp-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
 .slot {
@@ -318,11 +305,8 @@ input { font: inherit; color: var(--text); }
 .slot.empty {
   border: 2px dashed var(--slot-line);
   color: var(--quiet);
-  transition: background .15s ease, border-color .15s ease, transform .1s ease;
 }
 .slot.empty .slot-num { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600; opacity: .85; }
-.slot.empty:hover { border-color: var(--key); background: var(--rose-wash); }
-.slot.empty:active { transform: scale(.94); background: var(--rose-wash); border-color: var(--key); }
 .slot.filled {
   background: linear-gradient(145deg, var(--seal-a), var(--seal-b));
   color: var(--seal-ink);
@@ -339,68 +323,9 @@ input { font: inherit; color: var(--text); }
   transform: rotate(-7deg);
 }
 @media (min-width: 900px) { .seal { font-size: 24px; } }
+.stamp-left { text-align: center; font-size: 13px; font-weight: 600; color: var(--sage-deep); margin-top: 12px; min-height: 20px; }
 
-.slot.filled.landing { animation: stampLand .5s cubic-bezier(.2,.9,.3,1.12) both; }
-.slot.filled.landing::after {
-  content: ''; position: absolute; inset: -5px; border-radius: 50%;
-  border: 2px solid var(--key); pointer-events: none;
-  animation: stampRing .55s ease-out both;
-}
-@keyframes stampLand {
-  0% { transform: scale(1.9) rotate(-24deg); opacity: 0; }
-  62% { transform: scale(.9) rotate(3deg); opacity: 1; }
-  100% { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-@keyframes stampRing {
-  0% { transform: scale(.85); opacity: .75; }
-  100% { transform: scale(1.32); opacity: 0; }
-}
-
-.stamp-meta {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px;
-  font-size: 12.5px; color: var(--quiet); margin: 12px 0 10px;
-}
-.stamp-left { text-align: center; font-size: 13px; font-weight: 600; color: var(--sage-deep); margin-top: 10px; min-height: 20px; }
-
-.btn-primary {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  width: 100%; min-height: 56px; padding: 9px 16px;
-  border-radius: 16px; background: var(--key); color: var(--on-key);
-  font-size: 16.5px; font-weight: 700; letter-spacing: -.01em;
-  box-shadow: 0 8px 18px rgb(154 82 56 / .28);
-  transition: transform .12s ease, box-shadow .12s ease, background .15s ease, opacity .15s ease;
-}
-.btn-primary .btn-sub { font-size: 12.5px; font-weight: 500; letter-spacing: 0; opacity: .92; }
-.btn-primary:hover { background: var(--key-deep); }
-.btn-primary:active { transform: scale(.98); box-shadow: 0 3px 8px rgb(154 82 56 / .24); }
-.btn-primary:disabled { opacity: .55; box-shadow: none; transform: none; }
-.btn-primary.danger { background: var(--danger-fill); color: var(--on-danger); box-shadow: 0 8px 18px rgb(120 40 25 / .25); }
-
-.btn-secondary {
-  width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px;
-  border: 1.5px solid var(--key); background: var(--surface); color: var(--key);
-  font-size: 16px; font-weight: 700;
-  transition: background .15s ease, transform .1s ease;
-}
-.btn-secondary:hover { background: var(--rose-wash); }
-.btn-secondary:active { transform: scale(.98); }
-
-.pop-layer { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.pop {
-  position: absolute; left: 50%; top: 44%;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 21px; font-weight: 700; color: var(--key);
-  text-shadow: 0 1px 0 var(--surface), 0 0 10px var(--surface);
-  animation: popRise .95s cubic-bezier(.2,.7,.3,1) forwards;
-  white-space: nowrap;
-}
-@keyframes popRise {
-  0% { transform: translate(-50%, -50%) scale(.7); opacity: 0; }
-  25% { transform: translate(-50%, -70%) scale(1.08); opacity: 1; }
-  100% { transform: translate(-50%, -170%) scale(1); opacity: 0; }
-}
-
-/* ---------- 쿠폰함 ---------- */
+/* ---------- 쿠폰함 (조회 전용) ---------- */
 .coupon-list { display: grid; gap: 10px; }
 .coupon {
   display: grid; grid-template-columns: minmax(0, 1fr) auto;
@@ -408,8 +333,6 @@ input { font: inherit; color: var(--text); }
   background: var(--coupon-bg);
   min-width: 0;
 }
-.coupon.available.fresh { animation: couponIn .55s cubic-bezier(.2,.9,.3,1.1) both; }
-@keyframes couponIn { 0% { transform: translateY(10px) scale(.96); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .coupon-main { display: flex; align-items: center; gap: 11px; padding: 13px 6px 13px 14px; min-width: 0; }
 .coupon-cut { color: var(--key); flex: 0 0 auto; display: grid; place-items: center; }
 .coupon-info { min-width: 0; }
@@ -418,29 +341,19 @@ input { font: inherit; color: var(--text); }
 .coupon-date { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--quiet); margin-top: 2px; }
 .coupon-side {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  padding: 12px 12px 12px 14px; min-width: 104px;
+  padding: 12px 14px; min-width: 88px;
   border-left: 1.5px dashed var(--coupon-line);
 }
 .coupon-side::before, .coupon-side::after {
   content: ''; position: absolute; left: -8px; width: 14px; height: 14px;
   border-radius: 50%; background: var(--surface);
 }
-.coupon-side::before { top: -8px; border: 1.5px solid var(--coupon-line); }
-.coupon-side::after { bottom: -8px; border: 1.5px solid var(--coupon-line); }
-.coupon-side::before { clip-path: inset(0 0 50% 0); }
-.coupon-side::after { clip-path: inset(50% 0 0 0); }
+.coupon-side::before { top: -8px; border: 1.5px solid var(--coupon-line); clip-path: inset(0 0 50% 0); }
+.coupon-side::after { bottom: -8px; border: 1.5px solid var(--coupon-line); clip-path: inset(50% 0 0 0); }
 
 .pill { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
 .pill.avail { background: var(--sage-soft); color: var(--sage-deep); }
 .pill.used { background: var(--surface-2); color: var(--quiet); }
-.btn-use {
-  min-height: 44px; padding: 0 14px; border-radius: 12px;
-  background: var(--key); color: var(--on-key);
-  font-size: 14.5px; font-weight: 700; white-space: nowrap;
-  transition: background .15s ease, transform .1s ease;
-}
-.btn-use:hover { background: var(--key-deep); }
-.btn-use:active { transform: scale(.96); }
 .coupon.used { background: var(--surface-2); border-color: var(--line); }
 .coupon.used .coupon-cut { color: var(--quiet); }
 .coupon.used .coupon-info h3 { color: var(--quiet); }
@@ -454,9 +367,9 @@ input { font: inherit; color: var(--text); }
   list-style: none;
 }
 
-/* ---------- 포인트 ---------- */
+/* ---------- 포인트 (조회 전용) ---------- */
 .point-balance {
-  text-align: center; padding: 15px 14px 13px; margin-bottom: 13px;
+  text-align: center; padding: 15px 14px 13px;
   border-radius: 18px; border: 1px solid var(--line);
   background: linear-gradient(150deg, var(--surface-2) 0%, var(--surface) 90%);
 }
@@ -469,42 +382,7 @@ input { font: inherit; color: var(--text); }
 }
 .point-num span { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 19px; font-weight: 700; color: var(--key); }
 .point-won { font-size: 13px; color: var(--quiet); margin-top: 1px; }
-
-.point-form { display: grid; gap: 9px; }
-.point-input-row { position: relative; }
-.point-input-row input {
-  width: 100%; height: 50px; padding: 0 40px 0 15px;
-  border: 1.5px solid transparent; border-radius: 14px;
-  background: var(--surface-2);
-  font-family: "JetBrains Mono", Pretendard, ui-monospace, monospace;
-  font-size: 16px; font-weight: 600;
-  outline: none; appearance: none; -webkit-appearance: none;
-}
-.point-input-row input:focus { border-color: var(--key); box-shadow: 0 0 0 3px rgb(154 82 56 / .16); }
-.point-input-row input::placeholder { color: var(--quiet); font-family: Pretendard, system-ui, sans-serif; font-weight: 500; font-size: 14.5px; opacity: .9; }
-.point-input-row input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
-.point-input-row input[type="number"]::-webkit-outer-spin-button,
-.point-input-row input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.input-suffix {
-  position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
-  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 15px; font-weight: 700; color: var(--quiet);
-  pointer-events: none;
-}
-.quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  flex: 1 1 0; min-width: 62px; min-height: 44px; padding: 0 8px; border-radius: 12px;
-  border: 1.5px solid var(--line); background: var(--surface); color: var(--text);
-  font-size: 14px; font-weight: 600; white-space: nowrap;
-  transition: border-color .15s ease, background .15s ease, color .15s ease, transform .1s ease;
-}
-.chip:active { transform: scale(.96); }
-.chip.on { border-color: var(--key); background: var(--rose-wash); color: var(--key); font-weight: 700; }
-
-.form-msg {
-  font-size: 13.5px; font-weight: 600; line-height: 1.5;
-  padding: 10px 12px; border-radius: 12px;
-  background: var(--danger-soft); color: var(--danger);
-}
+.point-note { font-size: 13px; color: var(--quiet); line-height: 1.5; margin-top: 11px; text-align: center; }
 
 /* ---------- 이용 내역 ---------- */
 .hist-list { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -528,20 +406,18 @@ input { font: inherit; color: var(--text); }
 .hist-time { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
 .hist-list .empty { display: block; }
 
+/* ---------- 찾지 못함 ---------- */
+.notfound-card { text-align: center; padding: 30px 18px; }
+.notfound-icon { width: 46px; height: 46px; margin: 0 auto 12px; color: var(--quiet); display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); }
+.notfound-card h2 { font-family: Hahmlet, "Nanum Myeongjo", Georgia, serif; font-size: 19px; font-weight: 700; line-height: 1.35; }
+.notfound-card p { font-size: 13.5px; color: var(--quiet); line-height: 1.6; margin-top: 6px; }
+
 /* ---------- 하단 ---------- */
 .foot {
-  margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-  gap: 10px 14px; text-align: center;
+  margin-top: 6px; display: grid; gap: 4px; justify-items: center; text-align: center;
   font-size: 12.5px; color: var(--quiet); line-height: 1.5;
 }
-.btn-ghost {
-  min-height: 44px; padding: 0 16px; border-radius: 12px;
-  border: 1.5px solid var(--line); background: var(--surface); color: var(--quiet);
-  font-size: 13.5px; font-weight: 600;
-  transition: border-color .15s ease, background .15s ease, transform .1s ease;
-}
-.btn-ghost:hover { border-color: var(--key); color: var(--key); }
-.btn-ghost:active { transform: scale(.97); }
+.foot-note { font-size: 12px; color: var(--quiet); opacity: .9; }
 
 /* ---------- 토스트 ---------- */
 .toast {
@@ -556,46 +432,26 @@ input { font: inherit; color: var(--text); }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- 확인 시트 ---------- */
-.sheet-root { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
-.sheet-backdrop { position: absolute; inset: 0; background: rgb(28 14 8 / .48); opacity: 0; transition: opacity .22s ease; }
-.sheet-root.open .sheet-backdrop { opacity: 1; }
-.sheet {
-  position: relative; width: min(460px, 100%);
-  background: var(--surface);
-  border-radius: 24px 24px 0 0;
-  padding: 10px 20px calc(18px + env(safe-area-inset-bottom));
-  box-shadow: 0 -12px 40px rgb(0 0 0 / .25);
-  transform: translateY(28px); opacity: 0;
-  transition: transform .26s cubic-bezier(.2,.8,.25,1), opacity .2s ease;
-  max-height: 86vh; overflow-y: auto;
-}
-.sheet-root.open .sheet { transform: translateY(0); opacity: 1; }
-.sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--line); margin: 0 auto 15px; }
-.sheet h2 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; }
-.sheet-desc { font-size: 14px; color: var(--quiet); line-height: 1.55; margin-top: 6px; }
-.sheet-extra { margin-top: 14px; }
-.sheet-extra input {
-  width: 100%; height: 50px; padding: 0 15px;
-  border: 1.5px solid transparent; border-radius: 14px; background: var(--surface-2);
-  font-size: 16px; font-weight: 600; outline: none;
-}
-.sheet-extra input:focus { border-color: var(--key); box-shadow: 0 0 0 3px rgb(154 82 56 / .16); }
-.sheet-extra input::placeholder { color: var(--quiet); font-weight: 500; opacity: .85; }
-.sheet .form-msg { margin-top: 12px; }
-.sheet-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 18px; }
-.sheet-actions .btn-ghost { min-height: 50px; border-radius: 14px; font-size: 15.5px; color: var(--text); }
-.sheet-actions .btn-primary { min-height: 50px; font-size: 16px; border-radius: 14px; }
-
-@media (min-width: 600px) {
-  .sheet-root { align-items: center; }
-  .sheet { border-radius: 24px; padding-bottom: 20px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 </style>
+
+<!-- =========================================================================
+     앱 설정 — 실DB(Supabase) 연결 값
+       · SHOP_NAME         : 상호명. 여기만 바꾸면 타이틀·헤더·문구에 모두 반영
+       · SUPABASE_URL      : Supabase Dashboard → Project Settings → API → Project URL
+       · SUPABASE_ANON_KEY : 같은 화면의 anon/publishable public API Key
+     두 값이 비어 있으면 로컬 미리보기 모드로 동작합니다.
+     실DB 호출 없이 화면만 확인하려면 주소 끝에 ?demo=1 을 붙이세요. (예: index.html?demo=1)
+     ========================================================================= -->
+<script>
+window.APP_CONFIG = {
+  SHOP_NAME: '경옥 헤어샵',
+  SUPABASE_URL: 'https://wxyklsjhyspnafrudyta.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_mFa9REg7fBQjgWUbaxD7jA_IhejJelU'
+};
+</script>
 </head>
 <body id="app">
 
@@ -612,186 +468,185 @@ input { font: inherit; color: var(--text); }
         <circle cx="12" cy="12" r="2.2" fill="var(--ground)"/>
       </svg>
       <div class="brand-text">
-        <h1>봄결 헤어샵</h1>
+        <h1 data-shop-name>경옥 헤어샵</h1>
         <p>회원 멤버십</p>
       </div>
     </div>
-    <div class="seg" role="group" aria-label="화면 전환">
-      <button type="button" id="btnViewMember" class="on" aria-pressed="true">회원 뷰</button>
-      <button type="button" id="btnViewStore" aria-pressed="false">매장 뷰</button>
-    </div>
+    <span class="mode-pill">조회 전용</span>
   </div>
-  <div class="member-strip" id="memberStrip" role="group" aria-label="회원 전환"></div>
 </header>
 
+<div class="db-banner" id="dbBanner" data-testid="db-banner" role="status" hidden></div>
+
 <main class="page">
-  <div class="cols">
-    <div class="col-a">
-      <section class="hero" id="heroCard" aria-label="멤버십 카드">
-        <div class="hero-card">
-          <svg class="hero-petals" viewBox="0 0 200 200" aria-hidden="true">
-            <g fill="none" stroke="currentColor" stroke-width="2.4">
-              <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(0 100 100)"/>
-              <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(72 100 100)"/>
-              <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(144 100 100)"/>
-              <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(216 100 100)"/>
-              <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(288 100 100)"/>
-              <circle cx="100" cy="100" r="15"/>
-            </g>
-          </svg>
-          <div class="hero-top">
-            <span class="hero-brand">봄결 헤어샵</span>
-            <span class="hero-kind">멤버십 카드</span>
-          </div>
-          <div class="hero-mid">
-            <p class="hero-name"><span id="heroName">우용학</span><span class="hero-honor"> 회원님</span></p>
-            <p class="hero-no">회원번호 <span id="heroNo">BG-0001</span></p>
-          </div>
-          <div class="hero-bottom">
-            <div class="hero-stat"><span>보유 포인트</span><strong id="heroPoints">1,600 P</strong></div>
-            <div class="hero-stat"><span>스탬프</span><strong id="heroStamps">8 / 10</strong></div>
-          </div>
-        </div>
-        <p class="hero-hint" id="heroHint"></p>
-      </section>
+  <section class="card lookup-card" aria-labelledby="lookupTitle">
+    <div class="sec-head">
+      <div>
+        <h2 id="lookupTitle">내 멤버십 조회</h2>
+        <p class="sec-sub">가입하신 휴대폰 번호를 입력하면 스탬프·포인트·무료 커트권을 확인할 수 있어요.</p>
+      </div>
+    </div>
+    <form class="lookup-form" id="lookupForm" novalidate>
+      <label class="sr-only" for="phoneInput">휴대폰 번호</label>
+      <div class="phone-row">
+        <input id="phoneInput" data-testid="phone-input" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="010-0000-0000">
+        <button type="submit" class="lookup-btn" id="lookupBtn" data-testid="lookup-btn">조회하기</button>
+      </div>
+      <p class="form-msg" id="lookupMsg" data-testid="lookup-msg" role="alert" hidden></p>
+      <p class="lookup-hint" id="previewHint" data-testid="preview-hint" hidden>미리보기 체험 번호 <strong>010-2845-7316</strong> (김*연) · <strong>010-9157-2048</strong> (박*지)</p>
+    </form>
+  </section>
 
-      <section class="card roster-card" id="rosterCard" aria-labelledby="rosterTitle" hidden>
-        <div class="sec-head">
-          <div>
-            <h2 id="rosterTitle">매장 회원 현황</h2>
-            <p class="sec-sub">회원을 선택하면 아래에서 스탬프 적립과 포인트·쿠폰 처리를 할 수 있어요.</p>
-          </div>
-        </div>
-        <ul class="roster-list" id="rosterList"></ul>
-        <button type="button" class="roster-add" id="rosterAddBtn">＋ 새 회원 등록</button>
-      </section>
-
-      <section class="card stamp-card" id="stampCard" aria-labelledby="stampTitle">
-        <div class="sec-head">
-          <div>
-            <h2 id="stampTitle">스탬프 쿠폰</h2>
-            <p class="sec-sub">빈 칸을 직접 탭하거나 아래 적립 버튼으로 도장을 찍어요.</p>
-          </div>
-          <div class="stamp-count" aria-live="polite"><strong id="stampNow">8</strong><span>/ 10</span></div>
-        </div>
-        <div class="stamp-banner" id="stampBanner" role="status" hidden><strong>10개 달성!</strong> 커트 기본권(18,000원)이 쿠폰함에 발급됐어요</div>
-        <div class="stamp-grid" id="stampGrid" role="group" aria-label="스탬프 10칸"></div>
-        <p class="stamp-meta"><span id="stampTotal">누적 스탬프 18개</span><span aria-hidden="true">·</span><span id="stampRounds">완료 라운드 1회</span></p>
-        <button type="button" class="btn-primary" id="addStampBtn">
-          <span>쿠폰 1개 적립</span>
-          <span class="btn-sub">스탬프 +1 · 포인트 +200P</span>
-        </button>
-        <p class="stamp-left" id="stampLeft"></p>
-        <div class="pop-layer" id="popLayer" aria-hidden="true"></div>
-      </section>
-
-      <section class="card coupon-card" aria-labelledby="couponTitle">
-        <div class="sec-head">
-          <div>
-            <h2 id="couponTitle">커트 기본권 쿠폰함</h2>
-            <p class="sec-sub">스탬프 10개를 모으면 18,000원 커트 기본권이 자동으로 발급돼요.</p>
-          </div>
-          <span class="badge" id="couponBadge">사용 가능 0장</span>
-        </div>
-        <div class="coupon-list" id="couponList"></div>
-      </section>
+  <div id="result" data-testid="result" hidden>
+    <div class="result-bar">
+      <p class="result-who"><strong id="resultName"></strong> 회원님의 멤버십 현황</p>
+      <button type="button" class="btn-ghost" id="refreshBtn" data-testid="refresh-btn">새로고침</button>
     </div>
 
-    <div class="col-b">
-      <section class="card point-card" aria-labelledby="pointTitle">
-        <div class="sec-head">
-          <div>
-            <h2 id="pointTitle">포인트</h2>
-            <p class="sec-sub">스탬프 1개를 적립할 때마다 200P가 자동으로 쌓여요. 1P = 1원.</p>
+    <div class="cols" style="margin-top:12px">
+      <div class="col-a">
+        <section class="hero" id="heroCard" aria-label="멤버십 카드">
+          <div class="hero-card">
+            <svg class="hero-petals" viewBox="0 0 200 200" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="2.4">
+                <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(0 100 100)"/>
+                <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(72 100 100)"/>
+                <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(144 100 100)"/>
+                <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(216 100 100)"/>
+                <ellipse cx="100" cy="60" rx="34" ry="54" transform="rotate(288 100 100)"/>
+                <circle cx="100" cy="100" r="15"/>
+              </g>
+            </svg>
+            <div class="hero-top">
+              <span class="hero-brand" data-shop-name>경옥 헤어샵</span>
+              <span class="hero-kind">멤버십 카드</span>
+            </div>
+            <div class="hero-mid">
+              <p class="hero-name"><span id="heroName">-</span><span class="hero-honor"> 회원님</span></p>
+              <p class="hero-no">회원번호 <span id="heroNo">GY-0000</span></p>
+            </div>
+            <div class="hero-bottom">
+              <div class="hero-stat"><span>보유 포인트</span><strong id="heroPoints">0 P</strong></div>
+              <div class="hero-stat"><span>스탬프</span><strong id="heroStamps">0 / 10</strong></div>
+            </div>
           </div>
-        </div>
-        <div class="point-balance">
-          <span class="point-label">보유 포인트</span>
-          <div class="point-num"><strong id="pointNow" data-val="1600">1,600</strong><span>P</span></div>
-          <p class="point-won" id="pointWon">1,600원 상당</p>
-        </div>
-        <div class="point-form">
-          <label class="sr-only" for="pointInput">차감할 포인트</label>
-          <div class="point-input-row">
-            <input id="pointInput" type="number" inputmode="numeric" min="1" step="1" placeholder="차감할 포인트 직접 입력" autocomplete="off">
-            <span class="input-suffix" aria-hidden="true">P</span>
-          </div>
-          <div class="quick-row" role="group" aria-label="빠른 금액 선택">
-            <button type="button" class="chip" data-amt="200" aria-pressed="false">200원</button>
-            <button type="button" class="chip" data-amt="1000" aria-pressed="false">1,000원</button>
-            <button type="button" class="chip" data-amt="2000" aria-pressed="false">2,000원</button>
-            <button type="button" class="chip" data-amt="all" aria-pressed="false">전액</button>
-          </div>
-          <button type="button" class="btn-secondary" id="usePointBtn">포인트 차감 사용</button>
-          <p class="form-msg" id="pointMsg" role="alert" hidden></p>
-        </div>
-      </section>
+          <p class="hero-hint" id="heroHint"></p>
+        </section>
 
-      <section class="card history-card" aria-labelledby="histTitle">
-        <div class="sec-head">
-          <div>
-            <h2 id="histTitle">이용 내역</h2>
-            <p class="sec-sub">적립·발급·사용 내역이 최신순으로 쌓여요.</p>
+        <section class="card stamp-card" aria-labelledby="stampTitle">
+          <div class="sec-head">
+            <div>
+              <h2 id="stampTitle">스탬프 쿠폰</h2>
+              <p class="sec-sub">스탬프는 시술 후 매장에서 적립해 드려요. 10개를 모으면 무료 커트권이 자동 발급돼요.</p>
+            </div>
+            <div class="stamp-count" aria-live="polite"><strong id="stampNow">0</strong><span>/ 10</span></div>
           </div>
-          <span class="badge soft" id="histCount">0건</span>
-        </div>
-        <ol class="hist-list" id="histList"></ol>
-      </section>
+          <div class="stamp-grid" id="stampGrid" data-testid="stamp-grid" role="img" aria-label="스탬프 0/10"></div>
+          <p class="stamp-left" id="stampLeft"></p>
+        </section>
+
+        <section class="card coupon-card" aria-labelledby="couponTitle">
+          <div class="sec-head">
+            <div>
+              <h2 id="couponTitle">커트 기본권 쿠폰함</h2>
+              <p class="sec-sub">스탬프 10개를 모으면 18,000원 커트 기본권이 자동으로 발급돼요. 사용은 매장 직원에게 보여주세요.</p>
+            </div>
+            <span class="badge" id="couponBadge">사용 가능 0장</span>
+          </div>
+          <div class="coupon-list" id="couponList" data-testid="coupon-list"></div>
+        </section>
+      </div>
+
+      <div class="col-b">
+        <section class="card point-card" aria-labelledby="pointTitle">
+          <div class="sec-head">
+            <div>
+              <h2 id="pointTitle">포인트</h2>
+              <p class="sec-sub">스탬프 1개를 적립할 때마다 200P가 자동으로 쌓여요. 1P = 1원.</p>
+            </div>
+          </div>
+          <div class="point-balance">
+            <span class="point-label">보유 포인트</span>
+            <div class="point-num"><strong id="pointNow" data-val="0">0</strong><span>P</span></div>
+            <p class="point-won" id="pointWon">0원 상당</p>
+          </div>
+          <p class="point-note">포인트 사용은 매장에서 시술 결제 시 차감해 드려요.</p>
+        </section>
+
+        <section class="card history-card" aria-labelledby="histTitle">
+          <div class="sec-head">
+            <div>
+              <h2 id="histTitle">이용 내역</h2>
+              <p class="sec-sub">최근 적립·발급·사용 내역 20건이에요.</p>
+            </div>
+            <span class="badge soft" id="histCount">0건</span>
+          </div>
+          <ol class="hist-list" id="histList" data-testid="hist-list"></ol>
+        </section>
+      </div>
     </div>
   </div>
 
+  <section class="card notfound-card" id="notFound" data-testid="not-found" hidden>
+    <div class="notfound-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 4.3 4.3"/><path d="M8.5 11h5"/></svg>
+    </div>
+    <h2>등록된 멤버십을 찾지 못했어요</h2>
+    <p>휴대폰 번호를 다시 확인해 주세요.<br>처음 방문이시라면 매장 직원에게 회원 등록을 요청해 주세요.</p>
+  </section>
+
   <footer class="foot">
-    <span>봄결 헤어샵 회원 멤버십 · 1P = 1원 · 스탬프 10개 = 커트 기본권(18,000원)</span>
-    <button type="button" class="btn-ghost" id="resetBtn">현재 회원 초기화</button>
+    <span><span data-shop-name>경옥 헤어샵</span> 회원 멤버십 · 1P = 1원 · 스탬프 10개 = 커트 기본권(18,000원)</span>
+    <span class="foot-note">이 화면은 조회 전용입니다. 스탬프 적립·포인트 사용·쿠폰 사용은 매장에서만 처리됩니다.</span>
   </footer>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="sheet-root" id="sheetRoot" hidden>
-  <div class="sheet-backdrop" id="sheetBackdrop"></div>
-  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <div class="sheet-handle" aria-hidden="true"></div>
-    <h2 id="sheetTitle">확인</h2>
-    <p class="sheet-desc" id="sheetDesc"></p>
-    <div class="sheet-extra" id="sheetExtra" hidden></div>
-    <p class="form-msg" id="sheetMsg" role="alert" hidden></p>
-    <div class="sheet-actions">
-      <button type="button" class="btn-ghost" id="sheetCancel">취소</button>
-      <button type="button" class="btn-primary" id="sheetConfirm">확인</button>
-    </div>
-  </div>
-</div>
-
 <script>
 (function () {
   'use strict';
 
-  /* ---------- 상수 ---------- */
-  var KEY_MEMBERS = 'bomgyeol/members';
-  var KEY_ACTIVE = 'bomgyeol/active_member';
-  var KEY_VIEW = 'bomgyeol/view';
+  /* ---------- 설정 ---------- */
+  var CFG = Object.assign(
+    { SHOP_NAME: '경옥 헤어샵', SUPABASE_URL: 'https://wxyklsjhyspnafrudyta.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_mFa9REg7fBQjgWUbaxD7jA_IhejJelU' },
+    window.APP_CONFIG || {}
+  );
+  var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  var KEY_LAST_PHONE = 'gyeongok_membership/last_phone';
   var STAMP_MAX = 10;
-  var POINT_PER_STAMP = 200;
-  var COUPON_TITLE = '커트 기본권';
   var COUPON_VALUE = 18000;
-  var CELEBRATE_MS = 1250;
+  var DEFAULT_COUPON_TITLE = '커트 기본권 (18,000원)';
+
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   var ICONS = {
-    scissors: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>',
     stamp: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>',
     coupon: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z"/><path d="M14.5 6.5v11" stroke-dasharray="2.5 2.5"/></svg>',
     cut: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M20 4 8.1 15.9"/><path d="M14.5 14.5 20 20"/></svg>',
-    minus: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg>'
+    minus: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/></svg>',
+    scissors: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg>',
+    user: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/></svg>'
   };
 
   /* ---------- 유틸 ---------- */
-  function $(sel, root) { return (root || document).querySelector(sel); }
-  function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function $(sel) { return document.querySelector(sel); }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function fmtNum(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function digits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+  function normalizePhone(v) {
+    var d = digits(v);
+    if (/^82\d{9,10}$/.test(d)) d = '0' + d.slice(2);
+    return d;
+  }
+  function fmtPhone(v) {
+    var d = digits(v).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
   function kst(iso) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return null;
@@ -800,415 +655,29 @@ input { font: inherit; color: var(--text); }
   }
   function fmtDate(iso) { var p = kst(iso); return p ? p.y + '.' + p.mo + '.' + p.d : ''; }
   function fmtDateTime(iso) { var p = kst(iso); return p ? p.mo + '.' + p.d + ' ' + p.h + ':' + p.mi : ''; }
-  function nowIso() { return new Date().toISOString(); }
-
-  /* ---------- 초기 데이터 ---------- */
-  function seedMembers() {
-    return [
-      {
-        id: 'm1', name: '우용학', no: 'BG-0001',
-        stamps: 8, rounds: 1, points: 1600,
-        coupons: [
-          { id: 'c-m1-1', title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: '2026-12-05T16:40:00+09:00', status: 'available', usedAt: null }
-        ],
-        history: [
-          { id: 'h-m1-3', type: 'stamp', at: '2026-12-21T14:20:00+09:00', n: 18 },
-          { id: 'h-m1-2', type: 'point-used', at: '2026-12-18T11:05:00+09:00', amount: 2000 },
-          { id: 'h-m1-1', type: 'coupon-issued', at: '2026-12-05T16:40:00+09:00', value: COUPON_VALUE }
-        ]
-      },
-      {
-        id: 'm2', name: '김서연', no: 'BG-0002',
-        stamps: 3, rounds: 0, points: 600,
-        coupons: [],
-        history: [
-          { id: 'h-m2-3', type: 'stamp', at: '2026-12-20T13:10:00+09:00', n: 3 },
-          { id: 'h-m2-2', type: 'stamp', at: '2026-12-16T17:45:00+09:00', n: 2 },
-          { id: 'h-m2-1', type: 'stamp', at: '2026-12-12T10:30:00+09:00', n: 1 }
-        ]
-      }
-    ];
+  function makeCode(id) { return 'GY-' + String(id || '').replace(/-/g, '').slice(0, 4).toUpperCase(); }
+  function maskName(name) {
+    var s = String(name || '').trim();
+    if (s.length <= 1) return '*';
+    if (s.length === 2) return s.charAt(0) + '*';
+    return s.charAt(0) + new Array(s.length - 1).join('*') + s.charAt(s.length - 1);
   }
 
-  function toInt(v, fb) { var n = Number(v); return isFinite(n) ? Math.round(n) : fb; }
-
-  function normalizeMember(m) {
-    if (!m || typeof m !== 'object' || typeof m.id !== 'string' || typeof m.name !== 'string' || !m.name) return null;
-    var stamps = Math.max(0, Math.min(STAMP_MAX - 1, toInt(m.stamps, 0)));
-    var rounds = Math.max(0, toInt(m.rounds, 0));
-    var points = Math.max(0, toInt(m.points, 0));
-    var coupons = Array.isArray(m.coupons) ? m.coupons.filter(function (c) { return c && typeof c.id === 'string'; }).map(function (c) {
-      return {
-        id: c.id,
-        title: typeof c.title === 'string' && c.title ? c.title : COUPON_TITLE,
-        value: toInt(c.value, COUPON_VALUE),
-        issuedAt: typeof c.issuedAt === 'string' ? c.issuedAt : nowIso(),
-        status: c.status === 'used' ? 'used' : 'available',
-        usedAt: typeof c.usedAt === 'string' ? c.usedAt : null
-      };
-    }) : [];
-    var history = Array.isArray(m.history) ? m.history.filter(function (h) { return h && typeof h.id === 'string' && typeof h.type === 'string'; }).map(function (h) {
-      return { id: h.id, type: h.type, at: typeof h.at === 'string' ? h.at : nowIso(), n: h.n, amount: h.amount, value: h.value };
-    }) : [];
-    return {
-      id: m.id, name: m.name,
-      no: typeof m.no === 'string' && m.no ? m.no : 'BG-0000',
-      stamps: stamps, rounds: rounds, points: points,
-      coupons: coupons, history: history
-    };
+  function shopName() { return String(CFG.SHOP_NAME || '').trim() || '헤어샵'; }
+  function isDemoMode() { return /[?&]demo=1(&|$)/.test(window.location.search || ''); }
+  function dbConfigured() {
+    if (isDemoMode()) return false;
+    return !!(String(CFG.SUPABASE_URL || '').trim() && String(CFG.SUPABASE_ANON_KEY || '').trim());
+  }
+  function applyConfig() {
+    var name = shopName();
+    document.title = name + ' 멤버십';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-shop-name]'), function (el) { el.textContent = name; });
   }
 
-  function loadMembers() {
-    try {
-      var raw = localStorage.getItem(KEY_MEMBERS);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) {
-          var list = parsed.map(normalizeMember).filter(Boolean);
-          if (list.length) return list;
-        }
-      }
-    } catch (e) { /* 저장소를 못 읽으면 기본 예시로 시작 */ }
-    return seedMembers();
-  }
-
-  function loadActive(members) {
-    try {
-      var id = localStorage.getItem(KEY_ACTIVE);
-      if (id && members.some(function (m) { return m.id === id; })) return id;
-    } catch (e) {}
-    return members[0].id;
-  }
-
-  function loadView() {
-    try { return localStorage.getItem(KEY_VIEW) === 'store' ? 'store' : 'member'; } catch (e) { return 'member'; }
-  }
-
-  function saveMembers() { try { localStorage.setItem(KEY_MEMBERS, JSON.stringify(members)); } catch (e) {} }
-  function saveActive() { try { localStorage.setItem(KEY_ACTIVE, activeId); } catch (e) {} }
-  function saveView() { try { localStorage.setItem(KEY_VIEW, view); } catch (e) {} }
-
-  /* ---------- 상태 ---------- */
-  var members = loadMembers();
-  var activeId = loadActive(members);
-  var view = loadView();
-  var anim = { landingIndex: null, celebrating: false, newCouponId: null };
-  var celebrateTimer = null;
-  var pointRaf = 0;
+  /* ---------- 토스트 ---------- */
   var toastTimer = null;
-  var sheetCtx = null;
-
-  function active() {
-    for (var i = 0; i < members.length; i++) if (members[i].id === activeId) return members[i];
-    activeId = members[0].id;
-    return members[0];
-  }
-
-  function cancelCelebration() {
-    clearTimeout(celebrateTimer);
-    celebrateTimer = null;
-    anim.celebrating = false;
-    anim.landingIndex = null;
-    anim.newCouponId = null;
-  }
-
-  /* ---------- 렌더 ---------- */
-  function renderAll() {
-    renderView();
-    renderMemberStrip();
-    renderHero();
-    renderRoster();
-    renderStampBoard();
-    renderCoupons();
-    renderPoints();
-    renderHistory();
-  }
-
-  function renderView() {
-    var store = view === 'store';
-    $('#heroCard').hidden = store;
-    $('#rosterCard').hidden = !store;
-    var bm = $('#btnViewMember'), bs = $('#btnViewStore');
-    bm.classList.toggle('on', !store); bm.setAttribute('aria-pressed', String(!store));
-    bs.classList.toggle('on', store); bs.setAttribute('aria-pressed', String(store));
-  }
-
-  function renderMemberStrip() {
-    var strip = $('#memberStrip');
-    strip.innerHTML = '';
-    members.forEach(function (m) {
-      var shown = (anim.celebrating && m.id === activeId) ? STAMP_MAX : m.stamps;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'mchip' + (m.id === activeId ? ' active' : '');
-      b.dataset.member = m.id;
-      b.setAttribute('aria-pressed', String(m.id === activeId));
-      b.setAttribute('aria-label', m.name + ' 회원으로 전환 · 스탬프 ' + shown + '/10 · ' + fmtNum(m.points) + 'P');
-      b.innerHTML = '<span class="mchip-name">' + esc(m.name) + '</span><span class="mchip-meta">' + shown + '/10</span>';
-      b.addEventListener('click', function () { setActive(m.id); });
-      strip.appendChild(b);
-    });
-    var add = document.createElement('button');
-    add.type = 'button';
-    add.className = 'mchip mchip-add';
-    add.id = 'addMemberChip';
-    add.setAttribute('aria-label', '새 회원 등록');
-    add.innerHTML = '<span aria-hidden="true">＋</span><span>새 회원</span>';
-    add.addEventListener('click', openNewMemberSheet);
-    strip.appendChild(add);
-  }
-
-  function renderHero() {
-    var m = active();
-    var shownStamps = anim.celebrating ? STAMP_MAX : m.stamps;
-    $('#heroName').textContent = m.name;
-    $('#heroNo').textContent = m.no;
-    $('#heroPoints').textContent = fmtNum(m.points) + ' P';
-    $('#heroStamps').textContent = shownStamps + ' / 10';
-    var left = STAMP_MAX - m.stamps;
-    $('#heroHint').textContent = anim.celebrating
-      ? '스탬프 10개 달성! 커트 기본권(18,000원)이 쿠폰함에 발급됐어요.'
-      : (m.stamps === 0
-        ? '스탬프 10개를 모으면 커트 기본권(18,000원)이 무료로 발급돼요.'
-        : '쿠폰 ' + left + '개 더 모으면 커트 기본권(18,000원)이 무료로 발급돼요.');
-  }
-
-  function renderRoster() {
-    var list = $('#rosterList');
-    list.innerHTML = '';
-    members.forEach(function (m) {
-      var li = document.createElement('li');
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'roster-row' + (m.id === activeId ? ' active' : '');
-      b.dataset.member = m.id;
-      b.setAttribute('aria-pressed', String(m.id === activeId));
-      var avail = m.coupons.filter(function (c) { return c.status === 'available'; }).length;
-      b.innerHTML =
-        '<span class="roster-top">' +
-          '<span class="roster-name">' + esc(m.name) + '</span>' +
-          '<span class="roster-no">' + esc(m.no) + '</span>' +
-          (m.id === activeId ? '<span class="roster-flag">선택 중</span>' : '') +
-        '</span>' +
-        '<span class="roster-stats">' +
-          '<span>스탬프 <b>' + m.stamps + '/10</b></span>' +
-          '<span>포인트 <b>' + fmtNum(m.points) + 'P</b></span>' +
-          '<span>무료권 <b>' + avail + '장</b></span>' +
-        '</span>';
-      b.setAttribute('aria-label', m.name + ' 회원 선택 · 스탬프 ' + m.stamps + '/10 · ' + fmtNum(m.points) + 'P · 사용 가능 무료권 ' + avail + '장');
-      b.addEventListener('click', function () { setActive(m.id); });
-      li.appendChild(b);
-      list.appendChild(li);
-    });
-  }
-
-  function renderStampBoard() {
-    var m = active();
-    var celebrating = anim.celebrating;
-    var shown = celebrating ? STAMP_MAX : m.stamps;
-
-    var grid = $('#stampGrid');
-    grid.innerHTML = '';
-    for (var i = 0; i < STAMP_MAX; i++) {
-      if (i < shown) {
-        var d = document.createElement('div');
-        d.className = 'slot filled' + (anim.landingIndex === i ? ' landing' : '') + (celebrating ? ' done' : '');
-        d.setAttribute('role', 'img');
-        d.setAttribute('aria-label', (i + 1) + '번째 스탬프 찍힘');
-        d.innerHTML = '<span class="seal" aria-hidden="true">봄</span>';
-        grid.appendChild(d);
-      } else {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'slot empty';
-        b.dataset.index = String(i);
-        b.setAttribute('aria-label', (i + 1) + '번째 빈 칸 — 탭해서 스탬프 적립, 포인트 200원 적립');
-        b.innerHTML = '<span class="slot-num" aria-hidden="true">' + (i + 1) + '</span>';
-        b.addEventListener('click', function () { addStamp('slot'); });
-        grid.appendChild(b);
-      }
-    }
-
-    $('#stampNow').textContent = String(shown);
-    var totalStamps = celebrating ? m.rounds * STAMP_MAX : m.rounds * STAMP_MAX + m.stamps;
-    $('#stampTotal').textContent = '누적 스탬프 ' + totalStamps + '개';
-    $('#stampRounds').textContent = '완료 라운드 ' + m.rounds + '회';
-
-    var banner = $('#stampBanner');
-    banner.hidden = !celebrating;
-    $('#stampCard').classList.toggle('celebrating', celebrating);
-
-    var addBtn = $('#addStampBtn');
-    addBtn.disabled = celebrating;
-
-    var left = STAMP_MAX - m.stamps;
-    var leftEl = $('#stampLeft');
-    if (celebrating) {
-      leftEl.textContent = '10개 달성! 다음 라운드 스탬프가 준비되고 있어요';
-    } else if (left === STAMP_MAX) {
-      leftEl.textContent = '빈 칸을 탭하거나 적립 버튼으로 첫 도장을 찍어 보세요';
-    } else if (left === 1) {
-      leftEl.textContent = '딱 1개만 더 모으면 커트 기본권이 발급돼요';
-    } else {
-      leftEl.textContent = '다음 무료 커트까지 ' + left + '개 남았어요';
-    }
-  }
-
-  function renderCoupons() {
-    var m = active();
-    var list = $('#couponList');
-    list.innerHTML = '';
-
-    var avail = 0;
-    m.coupons.forEach(function (c) { if (c.status === 'available') avail++; });
-    var badge = $('#couponBadge');
-    badge.textContent = '사용 가능 ' + avail + '장';
-    badge.classList.toggle('empty', avail === 0);
-
-    if (!m.coupons.length) {
-      var empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.innerHTML = '아직 발급된 커트 기본권이 없어요.<br>스탬프 10개를 모으면 여기에 자동으로 담겨요.';
-      list.appendChild(empty);
-      return;
-    }
-
-    m.coupons.forEach(function (c) {
-      var art = document.createElement('article');
-      art.className = 'coupon ' + (c.status === 'available' ? 'available' : 'used') + (anim.newCouponId === c.id ? ' fresh' : '');
-      art.dataset.coupon = c.id;
-      var dateLine = '발급 ' + fmtDate(c.issuedAt);
-      if (c.status === 'used' && c.usedAt) dateLine += ' · 사용 ' + fmtDate(c.usedAt);
-      art.innerHTML =
-        '<div class="coupon-main">' +
-          '<span class="coupon-cut" aria-hidden="true">' + ICONS.scissors + '</span>' +
-          '<div class="coupon-info">' +
-            '<h3>' + esc(c.title) + '</h3>' +
-            '<p class="coupon-val">' + fmtNum(c.value) + '원 무료 커트</p>' +
-            '<p class="coupon-date">' + dateLine + '</p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="coupon-side">' +
-          (c.status === 'available'
-            ? '<span class="pill avail">사용 가능</span><button type="button" class="btn-use">사용하기</button>'
-            : '<span class="pill used">사용 완료</span>') +
-        '</div>';
-      if (c.status === 'available') {
-        var btn = art.querySelector('.btn-use');
-        btn.setAttribute('aria-label', c.title + ' ' + fmtNum(c.value) + '원 무료 커트 사용하기');
-        btn.addEventListener('click', function () { openCouponSheet(c.id); });
-      }
-      list.appendChild(art);
-    });
-  }
-
-  function setPointText(el, v) {
-    cancelAnimationFrame(pointRaf);
-    el.textContent = fmtNum(v);
-    el.dataset.val = String(v);
-  }
-
-  function animatePoint(el, from, to) {
-    cancelAnimationFrame(pointRaf);
-    el.dataset.val = String(to);
-    if (reduceMotion) { el.textContent = fmtNum(to); return; }
-    var t0 = performance.now();
-    var dur = 450;
-    function step(t) {
-      var p = Math.min(1, (t - t0) / dur);
-      var e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmtNum(Math.round(from + (to - from) * e));
-      if (p < 1) pointRaf = requestAnimationFrame(step);
-      else el.textContent = fmtNum(to);
-    }
-    pointRaf = requestAnimationFrame(step);
-  }
-
-  function renderPoints() {
-    var m = active();
-    var el = $('#pointNow');
-    var prev = el.dataset.val !== undefined ? Number(el.dataset.val) : null;
-    if (prev === null || prev === m.points) setPointText(el, m.points);
-    else animatePoint(el, prev, m.points);
-    $('#pointWon').textContent = fmtNum(m.points) + '원 상당';
-    updateQuickStates();
-  }
-
-  function updateQuickStates() {
-    var m = active();
-    var input = $('#pointInput');
-    var raw = input.value.trim();
-    var num = Number(raw);
-    var chips = document.querySelectorAll('.quick-row .chip');
-    for (var i = 0; i < chips.length; i++) {
-      var c = chips[i];
-      var amt = c.dataset.amt;
-      var on = false;
-      if (raw !== '' && isFinite(num)) {
-        on = amt === 'all' ? (m.points > 0 && num === m.points) : num === Number(amt);
-      }
-      c.classList.toggle('on', on);
-      c.setAttribute('aria-pressed', String(on));
-    }
-  }
-
-  function renderHistory() {
-    var m = active();
-    var list = $('#histList');
-    list.innerHTML = '';
-    $('#histCount').textContent = m.history.length + '건';
-
-    if (!m.history.length) {
-      var empty = document.createElement('li');
-      empty.className = 'empty';
-      empty.textContent = '아직 이용 내역이 없어요. 스탬프를 적립하면 여기에 기록돼요.';
-      list.appendChild(empty);
-      return;
-    }
-
-    m.history.forEach(function (h) {
-      var li = document.createElement('li');
-      li.className = 'hist-item';
-      var icon, markCls, title, detail, delta, deltaCls;
-      if (h.type === 'stamp') {
-        icon = ICONS.stamp; markCls = 'stamp';
-        title = '스탬프 적립';
-        detail = '스탬프 +1' + (h.n ? ' · ' + h.n + '번째' : '');
-        delta = '+200P'; deltaCls = 'plus';
-      } else if (h.type === 'coupon-issued') {
-        icon = ICONS.coupon; markCls = 'coupon';
-        title = '무료권 발급';
-        detail = COUPON_TITLE + ' (' + fmtNum(h.value || COUPON_VALUE) + '원)';
-        delta = '무료권'; deltaCls = 'coupon';
-      } else if (h.type === 'coupon-used') {
-        icon = ICONS.cut; markCls = 'used';
-        title = '무료권 사용';
-        detail = COUPON_TITLE + ' (' + fmtNum(h.value || COUPON_VALUE) + '원)';
-        delta = '사용 완료'; deltaCls = 'coupon';
-      } else if (h.type === 'point-used') {
-        icon = ICONS.minus; markCls = 'minus';
-        title = '포인트 차감 사용';
-        detail = fmtNum(h.amount || 0) + '원 차감';
-        delta = '−' + fmtNum(h.amount || 0) + 'P'; deltaCls = 'minus';
-      } else {
-        icon = ''; markCls = ''; title = '내역'; detail = ''; delta = ''; deltaCls = '';
-      }
-      li.innerHTML =
-        '<span class="hist-mark ' + markCls + '" aria-hidden="true">' + icon + '</span>' +
-        '<div class="hist-body">' +
-          '<p class="hist-title">' + esc(title) + '</p>' +
-          '<p class="hist-detail">' + esc(detail) + '</p>' +
-        '</div>' +
-        '<div class="hist-right">' +
-          '<span class="hist-delta ' + deltaCls + '">' + esc(delta) + '</span>' +
-          '<time class="hist-time" datetime="' + esc(h.at) + '">' + fmtDateTime(h.at) + '</time>' +
-        '</div>';
-      list.appendChild(li);
-    });
-  }
-
-  /* ---------- 피드백 ---------- */
-  function showToast(msg) {
+  function toast(msg) {
     var t = $('#toast');
     t.textContent = msg;
     t.classList.add('show');
@@ -1216,361 +685,366 @@ input { font: inherit; color: var(--text); }
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
 
-  function popPoint() {
-    var layer = $('#popLayer');
-    if (!layer) return;
-    var el = document.createElement('span');
-    el.className = 'pop';
-    el.textContent = '+200P';
-    layer.appendChild(el);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 950);
+  /* ---------- 미리보기(로컬) 샘플 데이터 — 실DB 모드에서는 쓰지 않습니다 ---------- */
+  function previewSeed() {
+    var members = [
+      { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', stamps: 8, points: 3400, created_at: '2026-08-12T11:00:00+09:00' },
+      { id: '2b3c4d5e-0002-4000-8000-000000000002', name: '박민지', phone: '01091572048', stamps: 9, points: 4800, created_at: '2026-05-08T14:30:00+09:00' },
+      { id: '3c4d5e6f-0003-4000-8000-000000000003', name: '정수빈', phone: '01033486621', stamps: 5, points: 2600, created_at: '2026-03-21T12:00:00+09:00' },
+      { id: '4d5e6f70-0004-4000-8000-000000000004', name: '이지훈', phone: '01077021935', stamps: 3, points: 600, created_at: '2026-11-10T10:30:00+09:00' },
+      { id: '5e6f7081-0005-4000-8000-000000000005', name: '최현우', phone: '01040268890', stamps: 2, points: 1200, created_at: '2026-04-02T16:00:00+09:00' }
+    ];
+    var coupons = [
+      { id: 'c1', member_id: members[0].id, title: DEFAULT_COUPON_TITLE, amount: COUPON_VALUE, status: 'available', issued_at: '2026-10-18T15:20:00+09:00', used_at: null },
+      { id: 'c2', member_id: members[1].id, title: DEFAULT_COUPON_TITLE, amount: COUPON_VALUE, status: 'used', issued_at: '2026-11-22T16:10:00+09:00', used_at: '2026-12-03T15:00:00+09:00' },
+      { id: 'c3', member_id: members[1].id, title: DEFAULT_COUPON_TITLE, amount: COUPON_VALUE, status: 'available', issued_at: '2026-09-30T13:20:00+09:00', used_at: null },
+      { id: 'c4', member_id: members[2].id, title: DEFAULT_COUPON_TITLE, amount: COUPON_VALUE, status: 'available', issued_at: '2026-12-10T16:40:00+09:00', used_at: null },
+      { id: 'c5', member_id: members[4].id, title: DEFAULT_COUPON_TITLE, amount: COUPON_VALUE, status: 'used', issued_at: '2026-09-15T14:00:00+09:00', used_at: '2026-10-02T17:20:00+09:00' }
+    ];
+    function H(mi, type, sd, pd, note, at) {
+      return { id: 'h-' + mi + '-' + at, member_id: members[mi].id, type: type, stamp_delta: sd, point_delta: pd, note: note, created_at: at };
+    }
+    var history = [
+      H(0, 'stamp_add', 1, 200, '커트 + 클리닉', '2026-12-23T18:40:00+09:00'),
+      H(2, 'stamp_add', 1, 200, '뿌리 염색', '2026-12-23T15:10:00+09:00'),
+      H(1, 'stamp_add', 1, 200, '애쉬 브라운 컬러', '2026-12-22T19:05:00+09:00'),
+      H(3, 'stamp_add', 1, 200, '커트 + 다운펌', '2026-12-21T14:20:00+09:00'),
+      H(4, 'stamp_add', 1, 200, '학생 커트', '2026-12-20T11:30:00+09:00'),
+      H(0, 'stamp_add', 1, 200, '커트', '2026-12-12T12:15:00+09:00'),
+      H(2, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-12-10T16:40:00+09:00'),
+      H(1, 'stamp_add', 1, 200, '클리닉', '2026-12-08T14:40:00+09:00'),
+      H(3, 'stamp_add', 1, 200, '커트', '2026-12-05T19:30:00+09:00'),
+      H(1, 'coupon_use', 0, 0, DEFAULT_COUPON_TITLE + ' 사용', '2026-12-03T15:00:00+09:00'),
+      H(4, 'stamp_add', 1, 200, '앞머리 정리', '2026-12-01T16:00:00+09:00'),
+      H(2, 'coupon_use', 0, 0, DEFAULT_COUPON_TITLE + ' 사용', '2026-11-26T18:05:00+09:00'),
+      H(1, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-11-22T16:10:00+09:00'),
+      H(0, 'stamp_add', 1, 200, '뿌리 염색', '2026-11-20T13:50:00+09:00'),
+      H(3, 'stamp_add', 1, 200, '커트 + 스타일링', '2026-11-19T17:10:00+09:00'),
+      H(3, 'member_create', 0, 0, '신규 회원 등록', '2026-11-10T10:30:00+09:00'),
+      H(0, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-10-18T15:20:00+09:00'),
+      H(4, 'coupon_use', 0, 0, DEFAULT_COUPON_TITLE + ' 사용', '2026-10-02T17:20:00+09:00'),
+      H(1, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-09-30T13:20:00+09:00'),
+      H(4, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-09-15T14:00:00+09:00'),
+      H(0, 'member_create', 0, 0, '신규 회원 등록', '2026-08-12T11:00:00+09:00'),
+      H(1, 'member_create', 0, 0, '신규 회원 등록', '2026-05-08T14:30:00+09:00'),
+      H(4, 'member_create', 0, 0, '신규 회원 등록', '2026-04-02T16:00:00+09:00'),
+      H(2, 'member_create', 0, 0, '신규 회원 등록', '2026-03-21T12:00:00+09:00')
+    ];
+    return { members: members, coupons: coupons, history: history };
   }
 
-  /* ---------- 동작 ---------- */
-  function setActive(id) {
-    if (id === activeId) return;
-    var exists = members.some(function (m) { return m.id === id; });
-    if (!exists) return;
-    cancelCelebration();
-    activeId = id;
-    saveActive();
-    clearPointInput();
-    snapPointToActive();
-    renderAll();
-    var chip = document.querySelector('#memberStrip .mchip[data-member="' + id + '"]');
-    if (chip) chip.focus({ preventScroll: true });
+  // SQL 함수 lookup_member_by_phone 과 똑같은 모양의 결과를 돌려줍니다(미리보기 전용).
+  function previewLookup(rawPhone) {
+    var phone = normalizePhone(rawPhone);
+    if (!/^\d{10,11}$/.test(phone)) return { found: false };
+    var seed = previewSeed();
+    var m = null;
+    for (var i = 0; i < seed.members.length; i++) if (seed.members[i].phone === phone) { m = seed.members[i]; break; }
+    if (!m) return { found: false };
+
+    var coupons = seed.coupons.filter(function (c) { return c.member_id === m.id; })
+      .sort(function (a, b) {
+        if (a.status !== b.status) return a.status === 'available' ? -1 : 1;
+        return String(b.issued_at).localeCompare(String(a.issued_at));
+      }).slice(0, 30)
+      .map(function (c) { return { title: c.title, amount: c.amount, status: c.status, issued_at: c.issued_at, used_at: c.used_at }; });
+
+    var history = seed.history.filter(function (h) { return h.member_id === m.id; })
+      .sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); })
+      .slice(0, 20)
+      .map(function (h) { return { type: h.type, stamp_delta: h.stamp_delta, point_delta: h.point_delta, note: h.note, created_at: h.created_at }; });
+
+    return {
+      found: true,
+      member: { member_code: makeCode(m.id), name: maskName(m.name), stamps: m.stamps, points: m.points, created_at: m.created_at },
+      coupons: coupons,
+      history: history
+    };
   }
 
-  function setView(v) {
-    if (v !== 'member' && v !== 'store') return;
-    if (view === v) return;
-    view = v;
-    saveView();
-    if (anim.celebrating) cancelCelebration();
-    renderAll();
+  /* ---------- Supabase 클라이언트 ---------- */
+  var dbClient = null;
+  var sdkPromise = null;
+
+  function loadSdk() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
+    if (sdkPromise) return sdkPromise;
+    sdkPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = SDK_URL;
+      s.async = true;
+      s.onload = function () {
+        if (window.supabase && window.supabase.createClient) resolve(window.supabase);
+        else { sdkPromise = null; reject(new Error('Supabase 모듈을 초기화하지 못했습니다.')); }
+      };
+      s.onerror = function () { sdkPromise = null; reject(new Error('Supabase 모듈을 불러오지 못했습니다.')); };
+      document.head.appendChild(s);
+    });
+    return sdkPromise;
   }
 
-  function clearPointInput() {
-    $('#pointInput').value = '';
-    var msg = $('#pointMsg');
-    msg.hidden = true;
-    msg.textContent = '';
+  function getClient() {
+    if (dbClient) return Promise.resolve(dbClient);
+    return loadSdk().then(function (sdk) {
+      dbClient = sdk.createClient(
+        String(CFG.SUPABASE_URL).trim(),
+        String(CFG.SUPABASE_ANON_KEY).trim(),
+        { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
+      );
+      return dbClient;
+    });
   }
 
-  /* 회원이 바뀌거나 초기화될 때는 포인트 숫자 롤링 없이 바로 새 값으로 맞춘다 */
-  function snapPointToActive() {
-    var el = $('#pointNow');
-    if (el) el.dataset.val = String(active().points);
+  /* ---------- 상태 ---------- */
+  var lastData = null;
+  var looking = false;
+
+  /* ---------- 렌더 ---------- */
+  function setLookupBusy(b) {
+    looking = b;
+    var btn = $('#lookupBtn');
+    btn.disabled = b;
+    btn.textContent = b ? '조회 중…' : '조회하기';
   }
 
-  function addStamp(source) {
-    if (anim.celebrating) return;
-    var m = active();
-    m.stamps += 1;
-    m.points += POINT_PER_STAMP;
-    var n = m.rounds * STAMP_MAX + m.stamps;
-    m.history.unshift({ id: uid('h'), type: 'stamp', at: nowIso(), n: n });
-    var stampIdx = m.stamps - 1;
-    anim.landingIndex = stampIdx;
-    anim.newCouponId = null;
+  function showLookupMsg(text) {
+    var el = $('#lookupMsg');
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
 
-    if (m.stamps >= STAMP_MAX) {
-      m.stamps = 0;
-      m.rounds += 1;
-      var c = { id: uid('c'), title: COUPON_TITLE, value: COUPON_VALUE, issuedAt: nowIso(), status: 'available', usedAt: null };
-      m.coupons.unshift(c);
-      m.history.unshift({ id: uid('h'), type: 'coupon-issued', at: c.issuedAt, value: COUPON_VALUE });
-      anim.celebrating = true;
-      anim.newCouponId = c.id;
-      saveMembers();
-      renderAll();
-      showToast('10개 달성! 커트 기본권(18,000원)이 쿠폰함에 발급됐어요');
-      clearTimeout(celebrateTimer);
-      celebrateTimer = setTimeout(function () {
-        anim.celebrating = false;
-        anim.landingIndex = null;
-        anim.newCouponId = null;
-        renderAll();
-        var btn = $('#addStampBtn');
-        if (btn && (document.activeElement === document.body || document.activeElement === document.documentElement)) {
-          btn.focus({ preventScroll: true });
-        }
-      }, CELEBRATE_MS);
+  function renderStampGrid(stamps) {
+    var grid = $('#stampGrid');
+    var sealChar = shopName().charAt(0) || '봄';
+    var html = '';
+    for (var i = 0; i < STAMP_MAX; i++) {
+      if (i < stamps) {
+        html += '<div class="slot filled" role="img" aria-label="' + (i + 1) + '번째 스탬프 찍힘"><span class="seal" aria-hidden="true">' + esc(sealChar) + '</span></div>';
+      } else {
+        html += '<div class="slot empty" aria-hidden="true"><span class="slot-num">' + (i + 1) + '</span></div>';
+      }
+    }
+    grid.innerHTML = html;
+    grid.setAttribute('aria-label', '스탬프 ' + stamps + '개 / 10칸');
+  }
+
+  function couponRowHtml(c) {
+    var avail = c.status === 'available';
+    var dateLine = '발급 ' + fmtDate(c.issued_at);
+    if (!avail && c.used_at) dateLine += ' · 사용 ' + fmtDate(c.used_at);
+    return '<article class="coupon ' + (avail ? 'available' : 'used') + '" data-testid="coupon-item" data-status="' + esc(c.status) + '">' +
+      '<div class="coupon-main">' +
+        '<span class="coupon-cut" aria-hidden="true">' + ICONS.scissors + '</span>' +
+        '<div class="coupon-info">' +
+          '<h3>' + esc(c.title || DEFAULT_COUPON_TITLE) + '</h3>' +
+          '<p class="coupon-val">' + fmtNum(c.amount || COUPON_VALUE) + '원 무료 커트</p>' +
+          '<p class="coupon-date">' + dateLine + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="coupon-side">' +
+        (avail ? '<span class="pill avail">사용 가능</span>' : '<span class="pill used">사용 완료</span>') +
+      '</div>' +
+    '</article>';
+  }
+
+  function historyRowHtml(h) {
+    var icon = '', markCls = '', title = '내역', detail = '', delta = '', deltaCls = '';
+    if (h.type === 'stamp_add') {
+      icon = ICONS.stamp; markCls = 'stamp';
+      title = '스탬프 적립';
+      detail = '스탬프 +' + (h.stamp_delta || 0) + (h.note ? ' · ' + h.note : '');
+      delta = h.point_delta ? '+' + fmtNum(h.point_delta) + 'P' : '';
+      deltaCls = 'plus';
+    } else if (h.type === 'coupon_issue') {
+      icon = ICONS.coupon; markCls = 'coupon';
+      title = '무료권 발급';
+      detail = h.note || DEFAULT_COUPON_TITLE;
+      delta = '무료권'; deltaCls = 'coupon';
+    } else if (h.type === 'coupon_use') {
+      icon = ICONS.cut; markCls = 'used';
+      title = '무료권 사용';
+      detail = h.note || DEFAULT_COUPON_TITLE;
+      delta = '사용 완료'; deltaCls = 'coupon';
+    } else if (h.type === 'point_use') {
+      icon = ICONS.minus; markCls = 'minus';
+      title = '포인트 차감 사용';
+      detail = h.note || (fmtNum(Math.abs(h.point_delta || 0)) + 'P 사용');
+      delta = '−' + fmtNum(Math.abs(h.point_delta || 0)) + 'P'; deltaCls = 'minus';
+    } else if (h.type === 'member_create') {
+      icon = ICONS.user; markCls = 'stamp';
+      title = '회원 등록';
+      detail = h.note || '신규 회원 등록';
+      delta = '신규'; deltaCls = 'plus';
+    }
+    return '<li class="hist-item" data-testid="hist-item" data-type="' + esc(h.type) + '">' +
+      '<span class="hist-mark ' + markCls + '" aria-hidden="true">' + icon + '</span>' +
+      '<div class="hist-body">' +
+        '<p class="hist-title">' + esc(title) + '</p>' +
+        '<p class="hist-detail">' + esc(detail) + '</p>' +
+      '</div>' +
+      '<div class="hist-right">' +
+        '<span class="hist-delta ' + deltaCls + '">' + esc(delta) + '</span>' +
+        '<time class="hist-time" datetime="' + esc(h.created_at) + '">' + fmtDateTime(h.created_at) + '</time>' +
+      '</div>' +
+    '</li>';
+  }
+
+  function renderResult(data) {
+    lastData = data;
+    var resultEl = $('#result');
+    var notFoundEl = $('#notFound');
+
+    if (!data || !data.found) {
+      resultEl.hidden = true;
+      notFoundEl.hidden = false;
       return;
     }
 
-    saveMembers();
-    renderAll();
-    popPoint();
-    showToast('스탬프 ' + m.stamps + '/10 · +200P 적립');
-    if (source === 'slot') {
-      var next = document.querySelector('#stampGrid .slot.empty');
-      if (next) next.focus({ preventScroll: true });
-    }
-  }
+    notFoundEl.hidden = true;
+    resultEl.hidden = false;
 
-  function usePoints() {
-    var m = active();
-    var input = $('#pointInput');
-    var msg = $('#pointMsg');
-    var raw = input.value.trim();
-    msg.hidden = true;
-    msg.textContent = '';
+    var m = data.member || {};
+    var stamps = Math.max(0, Math.min(STAMP_MAX - 1, Number(m.stamps) || 0));
+    var points = Math.max(0, Number(m.points) || 0);
+    var coupons = Array.isArray(data.coupons) ? data.coupons : [];
+    var history = Array.isArray(data.history) ? data.history : [];
 
-    if (raw === '') {
-      showPointMsg('차감할 포인트를 입력해 주세요.');
-      input.focus();
-      return;
-    }
-    var amt = Number(raw);
-    if (!isFinite(amt) || !Number.isInteger(amt) || amt <= 0) {
-      showPointMsg('포인트는 1P 이상의 정수로 입력해 주세요.');
-      input.focus();
-      return;
-    }
-    if (amt > m.points) {
-      showPointMsg('보유 포인트(' + fmtNum(m.points) + 'P)보다 큰 금액은 사용할 수 없어요.');
-      return;
-    }
-    m.points -= amt;
-    m.history.unshift({ id: uid('h'), type: 'point-used', at: nowIso(), amount: amt });
-    saveMembers();
-    input.value = '';
-    renderAll();
-    showToast(fmtNum(amt) + 'P를 차감해 사용했어요 · 남은 포인트 ' + fmtNum(m.points) + 'P');
-  }
+    $('#resultName').textContent = m.name || '';
+    $('#heroName').textContent = m.name || '';
+    $('#heroNo').textContent = m.member_code || makeCode(m.id);
+    $('#heroPoints').textContent = fmtNum(points) + ' P';
+    $('#heroStamps').textContent = stamps + ' / 10';
 
-  function showPointMsg(text) {
-    var msg = $('#pointMsg');
-    msg.textContent = text;
-    msg.hidden = false;
-  }
+    var left = STAMP_MAX - stamps;
+    $('#heroHint').textContent = stamps === 0
+      ? '스탬프 10개를 모으면 커트 기본권(18,000원)이 무료로 발급돼요.'
+      : '쿠폰 ' + left + '개 더 모으면 커트 기본권(18,000원)이 무료로 발급돼요.';
 
-  function useCoupon(memberObj, couponId) {
-    var c = null;
-    for (var i = 0; i < memberObj.coupons.length; i++) if (memberObj.coupons[i].id === couponId) c = memberObj.coupons[i];
-    if (!c || c.status !== 'available') return;
-    c.status = 'used';
-    c.usedAt = nowIso();
-    memberObj.history.unshift({ id: uid('h'), type: 'coupon-used', at: c.usedAt, value: c.value });
-    anim.newCouponId = null;
-    saveMembers();
-    renderAll();
-  }
+    $('#stampNow').textContent = String(stamps);
+    renderStampGrid(stamps);
+    if (left === STAMP_MAX) $('#stampLeft').textContent = '빈 칸 10개를 채우면 커트 기본권(18,000원)이 무료로 발급돼요';
+    else if (left === 1) $('#stampLeft').textContent = '딱 1개만 더 모으면 커트 기본권이 발급돼요';
+    else $('#stampLeft').textContent = '다음 무료 커트까지 ' + left + '개 남았어요';
 
-  function resetMember(id) {
-    var idx = -1;
-    for (var i = 0; i < members.length; i++) if (members[i].id === id) idx = i;
-    if (idx < 0) return;
-    var seed = null;
-    var seeds = seedMembers();
-    for (var j = 0; j < seeds.length; j++) if (seeds[j].id === id) seed = seeds[j];
-    if (seed) {
-      members[idx] = seed;
+    var avail = coupons.filter(function (c) { return c.status === 'available'; }).length;
+    var badge = $('#couponBadge');
+    badge.textContent = '사용 가능 ' + avail + '장';
+    badge.classList.toggle('empty', avail === 0);
+    var couponList = $('#couponList');
+    if (!coupons.length) {
+      couponList.innerHTML = '<div class="empty">아직 발급된 커트 기본권이 없어요.<br>스탬프 10개를 모으면 여기에 자동으로 담겨요.</div>';
     } else {
-      members[idx] = { id: members[idx].id, name: members[idx].name, no: members[idx].no, stamps: 0, rounds: 0, points: 0, coupons: [], history: [] };
+      couponList.innerHTML = coupons.map(couponRowHtml).join('');
     }
-    cancelCelebration();
-    clearPointInput();
-    snapPointToActive();
-    saveMembers();
-    renderAll();
-  }
 
-  /* ---------- 확인 시트 ---------- */
-  function openSheet(opts) {
-    sheetCtx = opts;
-    clearTimeout(toastTimer);
-    $('#toast').classList.remove('show');
-    var root = $('#sheetRoot');
-    $('#sheetTitle').textContent = opts.title || '';
-    var desc = $('#sheetDesc');
-    desc.textContent = opts.desc || '';
-    desc.hidden = !opts.desc;
-    var confirmBtn = $('#sheetConfirm');
-    confirmBtn.textContent = opts.confirmLabel || '확인';
-    confirmBtn.className = 'btn-primary' + (opts.tone === 'danger' ? ' danger' : '');
-    $('#sheetCancel').textContent = opts.cancelLabel || '취소';
-    var extra = $('#sheetExtra');
-    extra.innerHTML = '';
-    $('#sheetMsg').hidden = true;
-    $('#sheetMsg').textContent = '';
+    var pEl = $('#pointNow');
+    pEl.textContent = fmtNum(points);
+    pEl.dataset.val = String(points);
+    $('#pointWon').textContent = fmtNum(points) + '원 상당';
 
-    if (opts.input) {
-      var lab = document.createElement('label');
-      lab.htmlFor = 'sheetInput';
-      lab.className = 'sr-only';
-      lab.textContent = opts.input.label || '입력';
-      var inp = document.createElement('input');
-      inp.id = 'sheetInput';
-      inp.type = 'text';
-      inp.maxLength = opts.input.maxlength || 12;
-      inp.placeholder = opts.input.placeholder || '';
-      inp.autocomplete = 'off';
-      inp.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); $('#sheetConfirm').click(); }
-      });
-      inp.addEventListener('input', function () {
-        var m = $('#sheetMsg'); m.hidden = true; m.textContent = '';
-      });
-      extra.appendChild(lab);
-      extra.appendChild(inp);
-      extra.hidden = false;
+    $('#histCount').textContent = history.length + '건';
+    var histList = $('#histList');
+    if (!history.length) {
+      histList.innerHTML = '<li class="empty">아직 이용 내역이 없어요. 스탬프를 적립하면 여기에 기록돼요.</li>';
     } else {
-      extra.hidden = true;
+      histList.innerHTML = history.map(historyRowHtml).join('');
+    }
+  }
+
+  /* ---------- 조회 ---------- */
+  function saveLastPhone(phone) {
+    try { localStorage.setItem(KEY_LAST_PHONE, phone); } catch (e) {}
+  }
+  function loadLastPhone() {
+    try { return localStorage.getItem(KEY_LAST_PHONE) || ''; } catch (e) { return ''; }
+  }
+
+  function lookup(rawPhone, opts) {
+    opts = opts || {};
+    if (looking) return Promise.resolve();
+    var phone = normalizePhone(rawPhone);
+    showLookupMsg('');
+    if (!/^\d{10,11}$/.test(phone)) {
+      showLookupMsg('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
+      if (!opts.silent) { var inp = $('#phoneInput'); inp.focus(); }
+      return Promise.resolve();
     }
 
-    root.hidden = false;
-    void root.offsetWidth;
-    root.classList.add('open');
-    document.body.classList.add('sheet-open');
-    if (opts.input) setTimeout(function () { var el = $('#sheetInput'); if (el) el.focus(); }, 80);
-    else setTimeout(function () { $('#sheetCancel').focus(); }, 80);
-  }
+    setLookupBusy(true);
+    var input = $('#phoneInput');
+    if (input.value !== fmtPhone(phone)) input.value = fmtPhone(phone);
 
-  function closeSheet() {
-    var root = $('#sheetRoot');
-    if (root.hidden) return;
-    root.classList.remove('open');
-    root.hidden = true;
-    document.body.classList.remove('sheet-open');
-    sheetCtx = null;
-  }
+    var job;
+    if (dbConfigured()) {
+      job = getClient().then(function (client) {
+        return client.rpc('lookup_member_by_phone', { p_phone: phone });
+      }).then(function (res) {
+        if (res.error) throw res.error;
+        var data = res.data;
+        if (typeof data === 'string') data = JSON.parse(data);
+        return data || { found: false };
+      });
+    } else {
+      job = new Promise(function (resolve) {
+        setTimeout(function () { resolve(previewLookup(phone)); }, reduceMotion ? 0 : 140);
+      });
+    }
 
-  function openCouponSheet(id) {
-    var m = active();
-    var c = null;
-    for (var i = 0; i < m.coupons.length; i++) if (m.coupons[i].id === id) c = m.coupons[i];
-    if (!c || c.status !== 'available') return;
-    openSheet({
-      title: '커트 기본권을 사용할까요?',
-      desc: fmtNum(c.value) + '원 무료 커트 1회가 ‘사용 완료’로 바뀌어요. 사용 후에는 되돌릴 수 없어요.',
-      confirmLabel: '사용 완료 처리',
-      cancelLabel: '취소',
-      tone: 'primary',
-      onConfirm: function () {
-        useCoupon(m, id);
-        showToast('커트 기본권을 사용 완료 처리했어요');
-        return null;
-      }
+    return job.then(function (data) {
+      saveLastPhone(phone);
+      renderResult(data);
+    }).catch(function (err) {
+      lastData = null;
+      $('#result').hidden = true;
+      $('#notFound').hidden = true;
+      var msg = '조회 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+      var detail = err && err.message ? String(err.message) : '';
+      if (/Failed to fetch|NetworkError|Load failed/i.test(detail)) msg = '서버에 연결할 수 없어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+      showLookupMsg(msg);
+    }).then(function () {
+      setLookupBusy(false);
     });
   }
 
-  function openResetSheet() {
-    var m = active();
-    var isSeed = m.id === 'm1' || m.id === 'm2';
-    openSheet({
-      title: '회원 정보를 초기화할까요?',
-      desc: isSeed
-        ? m.name + ' 회원님의 스탬프·포인트·쿠폰·이용 내역이 처음 예시 상태로 돌아가요.'
-        : m.name + ' 회원님의 스탬프·포인트·쿠폰·이용 내역이 모두 0으로 돌아가요.',
-      confirmLabel: '초기화',
-      cancelLabel: '취소',
-      tone: 'danger',
-      onConfirm: function () {
-        resetMember(m.id);
-        showToast(m.name + ' 회원님을 초기화했어요');
-        return null;
-      }
-    });
-  }
-
-  function openNewMemberSheet() {
-    openSheet({
-      title: '새 회원 등록',
-      desc: '회원 이름을 입력해 주세요. 스탬프와 포인트는 회원마다 따로 적립돼요.',
-      confirmLabel: '등록하기',
-      cancelLabel: '취소',
-      tone: 'primary',
-      input: { label: '회원 이름', placeholder: '예: 박지우', maxlength: 12 },
-      onConfirm: function (rawName) {
-        var name = String(rawName == null ? '' : rawName).replace(/\s+/g, ' ').trim();
-        if (!name) return '회원 이름을 입력해 주세요.';
-        if (name.length > 12) return '이름은 12자까지 입력할 수 있어요.';
-        var dup = false;
-        for (var i = 0; i < members.length; i++) if (members[i].name === name) dup = true;
-        if (dup) return '이미 같은 이름의 회원이 있어요.';
-
-        var maxNo = 0;
-        members.forEach(function (m) {
-          var mm = /(\d+)$/.exec(m.no || '');
-          if (mm) maxNo = Math.max(maxNo, parseInt(mm[1], 10));
-        });
-        var newMember = {
-          id: uid('m'), name: name, no: 'BG-' + String(maxNo + 1).padStart(4, '0'),
-          stamps: 0, rounds: 0, points: 0, coupons: [], history: []
-        };
-        members.push(newMember);
-        cancelCelebration();
-        activeId = newMember.id;
-        saveMembers();
-        saveActive();
-        clearPointInput();
-        snapPointToActive();
-        renderAll();
-        showToast(name + ' 회원님이 등록됐어요 · 스탬프 0개로 시작해요');
-        return null;
-      }
-    });
-  }
-
-  /* ---------- 이벤트 연결 ---------- */
+  /* ---------- 시작 ---------- */
   function init() {
-    $('#addStampBtn').addEventListener('click', function () { addStamp('button'); });
-    $('#usePointBtn').addEventListener('click', usePoints);
-    $('#resetBtn').addEventListener('click', openResetSheet);
-    $('#rosterAddBtn').addEventListener('click', openNewMemberSheet);
-    $('#btnViewMember').addEventListener('click', function () { setView('member'); });
-    $('#btnViewStore').addEventListener('click', function () { setView('store'); });
+    applyConfig();
 
-    var input = $('#pointInput');
-    input.addEventListener('input', function () {
-      var msg = $('#pointMsg');
-      msg.hidden = true;
-      msg.textContent = '';
-      updateQuickStates();
-    });
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); usePoints(); }
-    });
-
-    var chips = document.querySelectorAll('.quick-row .chip');
-    for (var i = 0; i < chips.length; i++) {
-      (function (chip) {
-        chip.addEventListener('click', function () {
-          var m = active();
-          var amt = chip.dataset.amt;
-          var v = amt === 'all' ? m.points : Number(amt);
-          input.value = String(v);
-          var msg = $('#pointMsg');
-          msg.hidden = true;
-          msg.textContent = '';
-          updateQuickStates();
-        });
-      })(chips[i]);
+    var preview = !dbConfigured();
+    var banner = $('#dbBanner');
+    if (preview) {
+      banner.hidden = false;
+      banner.textContent = isDemoMode()
+        ? '미리보기 모드 (?demo=1) · 로컬 샘플 데이터로 동작 중입니다 (실DB에는 저장되지 않아요)'
+        : 'DB 연결 대기 중 (설정값 입력 시 실DB 연동) · 지금은 로컬 미리보기 모드입니다';
+      $('#previewHint').hidden = false;
+    } else {
+      banner.hidden = true;
+      $('#previewHint').hidden = true;
     }
 
-    $('#sheetCancel').addEventListener('click', closeSheet);
-    $('#sheetBackdrop').addEventListener('click', closeSheet);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !$('#sheetRoot').hidden) closeSheet();
-    });
-    $('#sheetConfirm').addEventListener('click', function () {
-      if (!sheetCtx) return;
-      var ctx = sheetCtx;
-      var inp = $('#sheetInput');
-      var err = ctx.onConfirm ? ctx.onConfirm(inp ? inp.value : undefined) : null;
-      if (typeof err === 'string' && err) {
-        var m = $('#sheetMsg');
-        m.textContent = err;
-        m.hidden = false;
-        if (inp) inp.focus();
-        return;
-      }
-      closeSheet();
+    var input = $('#phoneInput');
+    input.addEventListener('input', function () {
+      var formatted = fmtPhone(input.value);
+      if (input.value !== formatted) input.value = formatted;
+      showLookupMsg('');
     });
 
-    renderAll();
+    $('#lookupForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      lookup(input.value);
+    });
+
+    $('#refreshBtn').addEventListener('click', function () {
+      lookup(input.value || loadLastPhone());
+      toast('최신 정보로 다시 조회했어요');
+    });
+
+    var last = loadLastPhone();
+    if (last) {
+      input.value = fmtPhone(last);
+      lookup(last, { silent: true });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
