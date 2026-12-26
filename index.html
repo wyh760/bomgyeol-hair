@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="ko" data-wide>
 <head>
+<!--
+  변경 이력 (2026-12-26)
+    · [2026-12-26] 무료 커트 15회 · 1회 방문 적립 +20P 규칙 (STAMP_MAX = 15, POINT_PER_STAMP = 20)
+    · [2026-12-26] 전화번호 뒷자리 마스킹 입력(010-1234-****) · localStorage 평문 전화번호 저장 제거
+-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -578,7 +583,8 @@ window.APP_CONFIG = {
     <form class="lookup-form" id="lookupForm" novalidate>
       <label class="sr-only" for="phoneInput">휴대폰 번호</label>
       <div class="phone-row">
-        <input class="lookup-input" id="phoneInput" data-testid="phone-input" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="휴대폰 번호 (010-0000-0000)">
+        <!-- [2026-12-26] 뒷 4자리는 화면에 **** 로 마스킹되어 표시됩니다 (maxlength 없음: 붙여넣기 허용, 11자리로 제한) -->
+        <input class="lookup-input" id="phoneInput" data-testid="phone-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="휴대폰 번호 (010-0000-0000)">
       </div>
       <label class="sr-only" for="pinInput">비밀번호 (6자리 이상)</label>
       <div class="pin-row">
@@ -627,7 +633,7 @@ window.APP_CONFIG = {
             </div>
             <div class="hero-bottom">
               <div class="hero-stat"><span>보유 포인트</span><strong id="heroPoints">0 P</strong></div>
-              <div class="hero-stat"><span>스탬프</span><strong id="heroStamps">0 / 15</strong></div>
+              <div class="hero-stat"><span>스탬프</span><strong id="heroStamps">0 / 15</strong></div><!-- [2026-12-26] 15회 기준 -->
             </div>
           </div>
           <p class="hero-hint" id="heroHint"></p>
@@ -637,7 +643,7 @@ window.APP_CONFIG = {
           <div class="sec-head">
             <div>
               <h2 id="stampTitle">스탬프 쿠폰</h2>
-              <p class="sec-sub">스탬프는 시술 후 매장에서 적립해 드려요. 15개를 모으면 무료 커트권이 자동 발급돼요.</p>
+              <p class="sec-sub">스탬프는 시술 후 매장에서 적립해 드려요. 15개를 모으면 무료 커트권이 자동 발급돼요.</p><!-- [2026-12-26] 15회 기준 -->
             </div>
             <div class="stamp-count" aria-live="polite"><strong id="stampNow">0</strong><span>/ 15</span></div>
           </div>
@@ -649,7 +655,7 @@ window.APP_CONFIG = {
           <div class="sec-head">
             <div>
               <h2 id="couponTitle">커트 기본권 쿠폰함</h2>
-              <p class="sec-sub">스탬프 15개를 모으면 18,000원 커트 기본권이 자동으로 발급돼요. 사용은 매장 직원에게 보여주세요.</p>
+              <p class="sec-sub">스탬프 15개를 모으면 18,000원 커트 기본권이 자동으로 발급돼요. 사용은 매장 직원에게 보여주세요.</p><!-- [2026-12-26] 15회 기준 -->
             </div>
             <span class="badge" id="couponBadge">사용 가능 0장</span>
           </div>
@@ -662,7 +668,7 @@ window.APP_CONFIG = {
           <div class="sec-head">
             <div>
               <h2 id="pointTitle">포인트</h2>
-              <p class="sec-sub">스탬프 1개를 적립할 때마다 20P가 자동으로 쌓여요. 1P = 1원.</p>
+              <p class="sec-sub">스탬프 1개를 적립할 때마다 20P가 자동으로 쌓여요. 1P = 1원.</p><!-- [2026-12-26] 1회 방문 +20P -->
             </div>
           </div>
           <div class="point-balance">
@@ -696,7 +702,7 @@ window.APP_CONFIG = {
   </section>
 
   <footer class="foot">
-    <span><span data-shop-name>경옥 헤어샵</span> 회원 멤버십 · 1P = 1원 · 스탬프 15개 = 커트 기본권(18,000원)</span>
+    <span><span data-shop-name>경옥 헤어샵</span> 회원 멤버십 · 1P = 1원 · 스탬프 15개 = 커트 기본권(18,000원)</span><!-- [2026-12-26] 15회 기준 -->
     <span class="foot-note">이 화면은 조회 전용입니다. 스탬프 적립·포인트 사용·쿠폰 사용은 매장에서만 처리됩니다.</span>
   </footer>
 </main>
@@ -729,7 +735,8 @@ window.APP_CONFIG = {
       <label class="field-l" for="resetName">이름</label>
       <input class="find-input" id="resetName" data-testid="reset-name" type="text" maxlength="40" autocomplete="name" placeholder="예: 홍길동">
       <label class="field-l" for="resetPhone">휴대폰 번호</label>
-      <input class="find-input" id="resetPhone" data-testid="reset-phone" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="010-0000-0000">
+      <!-- [2026-12-26] 뒷 4자리는 화면에 **** 로 마스킹되어 표시됩니다 -->
+      <input class="find-input" id="resetPhone" data-testid="reset-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
       <label class="field-l" for="resetPin">새 비밀번호</label>
       <input class="find-input" id="resetPin" data-testid="reset-pin" type="password" maxlength="32" autocomplete="new-password" placeholder="6자리 이상 (영문·숫자·특수문자)">
       <label class="field-l" for="resetPin2">새 비밀번호 확인</label>
@@ -755,7 +762,9 @@ window.APP_CONFIG = {
     window.APP_CONFIG || {}
   );
   var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+  // [2026-12-26] 예전 버전이 localStorage 에 평문 전화번호를 저장하던 키 — 이제 저장하지 않고, 남은 값은 시작할 때 지웁니다.
   var KEY_LAST_PHONE = 'gyeongok_membership/last_phone';
+  // [2026-12-26] 무료 커트 15회 · 1회 방문 적립 +20P 규칙
   var STAMP_MAX = 15;
   var POINT_PER_STAMP = 20;
   var COUPON_VALUE = 18000;
@@ -789,6 +798,56 @@ window.APP_CONFIG = {
     if (d.length <= 6) return d.slice(0, 3) + '-' + d.slice(3);
     if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
     return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+
+  /* ---------- [2026-12-26] 전화번호 뒷자리 마스킹 입력 ----------
+     · 화면(input.value)에는 앞 번호(010-1234-)만 보이고, 뒷 4자리 구간에 입력한 숫자는 '*' 로 표시합니다.
+       예) 01028457316 → "010-1234-****" · 0111234567 → "011-123-****"
+     · 실제 입력 숫자(raw)는 input.value 가 아니라 이 컨트롤러의 JS 변수(rawDigits)에만 보관하고,
+       lookup_member_by_phone / reset_member_pin 호출에는 raw 를 그대로 전달합니다.
+     · 기기(localStorage)에는 평문 전화번호를 저장하지 않습니다. */
+  function fmtMaskedPhone(raw) {
+    var d = digits(raw).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+    // 010 은 항상 11자리(3-4-4): 010-1234-**** (입력 중에도 010-1234-*, **, *** 로 늘어남)
+    if (d.slice(0, 3) !== '010') {
+      // 그 밖의 번호는 10자리(3-3-4) 형식으로 보고 뒷 4자리 구간을 * 로 채웁니다: 011-123-****
+      if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-****';
+      return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + new Array(d.length - 6 + 1).join('*');
+    }
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + new Array(d.length - 7 + 1).join('*');
+  }
+  // 화면에 보이는 값(숫자 + '*')에서 실제 입력 숫자를 복원합니다. '*' 자리는 직전 raw 의 같은 자리 숫자를 씁니다.
+  // (백스페이스·삭제·붙여넣기 모두 이 규칙으로 처리됩니다)
+  function mergeMaskedPhone(displayValue, prevRaw) {
+    var v = String(displayValue == null ? '' : displayValue);
+    var out = '';
+    for (var i = 0; i < v.length; i++) {
+      var ch = v.charAt(i);
+      if (ch >= '0' && ch <= '9') out += ch;
+      else if (ch === '*') { var idx = out.length; if (idx < prevRaw.length) out += prevRaw.charAt(idx); }
+    }
+    out = out.replace(/\D/g, '');
+    if (/^82\d{9,}$/.test(out)) out = '0' + out.slice(2);   // +82 10... → 010...
+    return out.slice(0, 11);
+  }
+  function createMaskedPhoneInput(input) {
+    var raw = '';   // 실제 전화번호 숫자 (화면에는 내보내지 않음)
+    function render() {
+      input.value = fmtMaskedPhone(raw);
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+    }
+    input.addEventListener('input', function () {
+      raw = mergeMaskedPhone(input.value, raw);
+      render();
+    });
+    return {
+      el: input,
+      getRaw: function () { return raw; },
+      setRaw: function (phone) { raw = digits(phone).slice(0, 11); render(); },
+      clear: function () { raw = ''; input.value = ''; }
+    };
   }
   function kst(iso) {
     var d = new Date(iso);
@@ -829,6 +888,7 @@ window.APP_CONFIG = {
   }
 
   /* ---------- 미리보기(로컬) 샘플 데이터 — 실DB 모드에서는 쓰지 않습니다 ---------- */
+  // [2026-12-26] 15회·20P 규칙: 김서연 12/15, 박민지 14/15 (딱 1개만 더 상태)
   function previewSeed() {
     var members = [
       { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', pin: '457316', stamps: 12, points: 3400, created_at: '2026-08-12T11:00:00+09:00' },
@@ -847,6 +907,7 @@ window.APP_CONFIG = {
     function H(mi, type, sd, pd, note, at) {
       return { id: 'h-' + mi + '-' + at, member_id: members[mi].id, type: type, stamp_delta: sd, point_delta: pd, note: note, created_at: at };
     }
+    // [2026-12-26] 스탬프 1개당 적립 +20P · 15개 달성 문구
     var history = [
       H(0, 'stamp_add', 1, 20, '커트 + 클리닉', '2026-12-23T18:40:00+09:00'),
       H(2, 'stamp_add', 1, 20, '뿌리 염색', '2026-12-23T15:10:00+09:00'),
@@ -1158,12 +1219,9 @@ window.APP_CONFIG = {
   }
 
   /* ---------- 조회 ---------- */
-  function saveLastPhone(phone) {
-    try { localStorage.setItem(KEY_LAST_PHONE, phone); } catch (e) {}
-  }
-  function loadLastPhone() {
-    try { return localStorage.getItem(KEY_LAST_PHONE) || ''; } catch (e) { return ''; }
-  }
+  // [2026-12-26] 마스킹 입력 컨트롤러 (init 에서 생성) — 화면에는 ****, 실제 숫자는 JS 상태에만 보관
+  var phoneCtl = null;
+  var resetPhoneCtl = null;
 
   function lookup(rawPhone, rawPin, opts) {
     opts = opts || {};
@@ -1183,8 +1241,8 @@ window.APP_CONFIG = {
     }
 
     setLookupBusy(true);
-    var input = $('#phoneInput');
-    if (input.value !== fmtPhone(phone)) input.value = fmtPhone(phone);
+    // [2026-12-26] 입력칸에는 항상 마스킹된 형태(010-1234-****)로 표시합니다.
+    if (phoneCtl && phoneCtl.getRaw() !== phone) phoneCtl.setRaw(phone);
 
     var job;
     if (dbConfigured()) {
@@ -1203,7 +1261,7 @@ window.APP_CONFIG = {
     }
 
     return job.then(function (data) {
-      saveLastPhone(phone);
+      // [2026-12-26] 조회한 전화번호를 기기(localStorage)에 저장하지 않습니다.
       renderResult(data);
     }).catch(function (err) {
       lastData = null;
@@ -1331,7 +1389,8 @@ window.APP_CONFIG = {
     var pinEl = $('#resetPin');
     var pin2El = $('#resetPin2');
     var name = nameEl.value.trim();
-    var phone = normalizePhone(phoneEl.value);
+    // [2026-12-26] 화면에는 **** 로 보이지만 실제 숫자는 마스킹 입력 컨트롤러의 raw 를 씁니다.
+    var phone = normalizePhone(resetPhoneCtl ? resetPhoneCtl.getRaw() : phoneEl.value);
     var pin = pinEl.value;
     var pin2 = pin2El.value;
     if (!name) { showMsgEl('#resetMsg', '이름을 입력해 주세요.'); nameEl.focus(); return; }
@@ -1349,8 +1408,8 @@ window.APP_CONFIG = {
         showMsgEl('#resetMsg', res && res.message ? res.message : '비밀번호를 변경하지 못했어요. 잠시 후 다시 시도해 주세요.');
         return;
       }
-      // 조회 폼의 휴대폰 번호를 채워 바로 새 비밀번호로 조회할 수 있게 합니다.
-      $('#phoneInput').value = fmtPhone(phone);
+      // 조회 폼의 휴대폰 번호를 채워 바로 새 비밀번호로 조회할 수 있게 합니다. (화면에는 마스킹된 번호)
+      if (phoneCtl) phoneCtl.setRaw(phone);
       $('#pinInput').value = '';
       showLookupMsg('');
       showMsgEl('#resetOk', '비밀번호를 변경했어요. 이제 새 비밀번호로 조회할 수 있어요.');
@@ -1389,9 +1448,10 @@ window.APP_CONFIG = {
 
     var input = $('#phoneInput');
     var pinInput = $('#pinInput');
+    // [2026-12-26] 전화번호 입력칸 2곳 모두 뒷 4자리 마스킹 입력으로 동작합니다.
+    phoneCtl = createMaskedPhoneInput(input);
+    resetPhoneCtl = createMaskedPhoneInput($('#resetPhone'));
     input.addEventListener('input', function () {
-      var formatted = fmtPhone(input.value);
-      if (input.value !== formatted) input.value = formatted;
       showLookupMsg('');
     });
     pinInput.addEventListener('input', function () {
@@ -1400,11 +1460,11 @@ window.APP_CONFIG = {
 
     $('#lookupForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
-      lookup(input.value, pinInput.value);
+      lookup(phoneCtl.getRaw(), pinInput.value);
     });
 
     $('#refreshBtn').addEventListener('click', function () {
-      lookup(input.value || loadLastPhone(), pinInput.value);
+      lookup(phoneCtl.getRaw(), pinInput.value);
       toast('최신 정보로 다시 조회했어요');
     });
 
@@ -1417,8 +1477,6 @@ window.APP_CONFIG = {
     $('#panelResetPin').addEventListener('submit', function (ev) { ev.preventDefault(); doResetPin(); });
     $('#findIdName').addEventListener('input', function () { showMsgEl('#findIdMsg', ''); });
     $('#resetPhone').addEventListener('input', function () {
-      var formatted = fmtPhone(this.value);
-      if (this.value !== formatted) this.value = formatted;
       showMsgEl('#resetMsg', '');
     });
     ['#resetName', '#resetPin', '#resetPin2'].forEach(function (sel) {
@@ -1444,9 +1502,9 @@ window.APP_CONFIG = {
       }
     });
 
-    // 비밀번호는 저장하지 않습니다. 마지막 휴대폰 번호만 미리 채워 둡니다.
-    var last = loadLastPhone();
-    if (last) input.value = fmtPhone(last);
+    // [2026-12-26] 비밀번호는 저장하지 않고, 휴대폰 번호도 기기에 남기지 않습니다.
+    //   예전 버전이 localStorage 에 남긴 평문 번호(KEY_LAST_PHONE)는 시작할 때 지웁니다.
+    try { localStorage.removeItem(KEY_LAST_PHONE); } catch (e) {}
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

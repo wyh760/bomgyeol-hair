@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="ko" data-wide>
 <head>
+<!--
+  변경 이력 (2026-12-26)
+    · [2026-12-26] 무료 커트 15회 · 1회 방문 적립 +20P 규칙 (STAMP_MAX = 15, POINT_PER_STAMP = 20)
+    · [2026-12-26] 로그인 아이디 전화번호 뒷 4자리 마스킹(010-4494-****)
+    · [2026-12-26] DB 암호화 연동: 회원 목록·수정·삭제는 admin_list_members / admin_update_member / admin_delete_member RPC 로
+-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -540,7 +546,7 @@ window.APP_CONFIG = {
     <h1 id="authTitle"><span data-shop-name>경옥 헤어샵</span></h1>
     <p class="auth-sub">사장님 고객 관리 · CRM<br>관리자 계정으로 로그인해 주세요.</p>
     <form id="loginForm" novalidate>
-      <label class="field"><span class="f-l">아이디 (전화번호 또는 이메일)</span><input id="login-email" data-testid="login-email" type="text" inputmode="text" autocomplete="username" placeholder="010-4494-4210"></label>
+      <label class="field"><span class="f-l">아이디 (전화번호 또는 이메일)</span><input id="login-email" data-testid="login-email" type="text" inputmode="text" autocomplete="username" placeholder="010-4494-4210"></label><!-- [2026-12-26] 전화번호는 뒷 4자리 **** 마스킹 표시 -->
       <label class="field"><span class="f-l">비밀번호</span><input id="login-password" data-testid="login-password" type="password" autocomplete="current-password" placeholder="비밀번호"></label>
       <p class="err" id="login-err" data-testid="login-err" role="alert" hidden></p>
       <button type="submit" class="btn key" id="login-submit" data-testid="login-submit">로그인</button>
@@ -628,6 +634,7 @@ window.APP_CONFIG = {
   var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
 
   /* ---------- 상수 ---------- */
+  // [2026-12-26] 무료 커트 15회 · 1회 방문 적립 +20P 규칙
   var STAMP_MAX = 15;
   var POINT_PER_STAMP = 20;
   var COUPON_TITLE = '커트 기본권 (18,000원)';
@@ -682,6 +689,73 @@ window.APP_CONFIG = {
     if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
     return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
   }
+
+  /* ---------- [2026-12-26] 로그인 아이디 뒷자리 마스킹 ----------
+     · 로그인 입력창(#login-email)에 번호를 입력하면 뒷 4자리를 **** 로 마스킹해 표시합니다. (010-4494-****)
+     · 실제 번호는 JS 상태(loginInputState.phoneRaw)에만 보관해 '@gy-hair.com' 자동 변환 로그인에 씁니다.
+     · '@' 가 들어간 이메일을 직접 입력하면 마스킹하지 않고 입력값 그대로 사용합니다.
+     · 로그인한 뒤 CRM 목록·상세·수정 화면의 전화번호는 사장님에게만 복호화되어 전체 번호로 보입니다. */
+  function fmtMaskedPhone(raw) {
+    var d = digits(raw).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+    // 010 은 항상 11자리(3-4-4): 010-4494-**** (입력 중에도 010-4494-*, **, *** 로 늘어남)
+    if (d.slice(0, 3) !== '010') {
+      // 그 밖의 번호는 10자리(3-3-4) 형식으로 보고 뒷 4자리 구간을 * 로 채웁니다: 011-123-****
+      if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-****';
+      return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + new Array(d.length - 6 + 1).join('*');
+    }
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + new Array(d.length - 7 + 1).join('*');
+  }
+  // 화면에 보이는 값(숫자 + '*')에서 실제 입력 숫자를 복원합니다. '*' 자리는 직전 raw 의 같은 자리 숫자를 씁니다.
+  function mergeMaskedPhone(displayValue, prevRaw) {
+    var v = String(displayValue == null ? '' : displayValue);
+    var out = '';
+    for (var i = 0; i < v.length; i++) {
+      var ch = v.charAt(i);
+      if (ch >= '0' && ch <= '9') out += ch;
+      else if (ch === '*') { var idx = out.length; if (idx < prevRaw.length) out += prevRaw.charAt(idx); }
+    }
+    out = out.replace(/\D/g, '');
+    if (/^82\d{9,}$/.test(out)) out = '0' + out.slice(2);   // +82 10... → 010...
+    return out.slice(0, 11);
+  }
+  var loginInputState = { mode: 'empty', phoneRaw: '', email: '' };
+  function initLoginIdInput(input) {
+    input.addEventListener('input', function () {
+      var v = input.value;
+      if (v.indexOf('@') >= 0) {
+        // [2026-12-26] 이메일 직접 입력 — 마스킹하지 않음
+        loginInputState.mode = 'email';
+        loginInputState.email = v.trim();
+        loginInputState.phoneRaw = '';
+        return;
+      }
+      var stripped = v.replace(/[\s*\-]/g, '');
+      if (stripped === '' || /^[0-9]+$/.test(stripped)) {
+        // [2026-12-26] 전화번호 모드 — 뒷 4자리를 **** 로 표시, 실제 숫자는 phoneRaw 에만 보관
+        loginInputState.phoneRaw = mergeMaskedPhone(v, loginInputState.phoneRaw);
+        loginInputState.mode = loginInputState.phoneRaw ? 'phone' : 'empty';
+        loginInputState.email = '';
+        input.value = fmtMaskedPhone(loginInputState.phoneRaw);
+        try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+        return;
+      }
+      // 영문 등이 섞이면 이메일 주소를 입력 중인 것으로 보고 그대로 둡니다.
+      loginInputState.mode = 'email';
+      loginInputState.email = v.trim();
+      loginInputState.phoneRaw = '';
+    });
+  }
+  function loginIdValue() {
+    if (loginInputState.mode === 'phone') return loginInputState.phoneRaw;
+    if (loginInputState.mode === 'email') return loginInputState.email;
+    return ($('#login-email').value || '').trim();
+  }
+  function clearLoginIdInput() {
+    loginInputState.mode = 'empty'; loginInputState.phoneRaw = ''; loginInputState.email = '';
+    var el = $('#login-email'); if (el) el.value = '';
+  }
   function ic(name) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
   function isMobile() { return window.matchMedia('(max-width: 959px)').matches; }
   function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -717,7 +791,7 @@ window.APP_CONFIG = {
   }
   function errMsg(e) {
     var m = (e && e.message) ? String(e.message) : '';
-    if (/duplicate key|members_phone_key/i.test(m)) return '이미 같은 번호로 등록된 회원이 있습니다.';
+    if (/duplicate key|members_phone_key|members_phone_hash_key/i.test(m)) return '이미 같은 번호로 등록된 회원이 있습니다.';
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return '서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.';
     if (/JWT expired|not authenticated|로그인이 필요/i.test(m)) return '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.';
     return m || '처리 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.';
@@ -758,6 +832,7 @@ window.APP_CONFIG = {
     } catch (e) {}
   }
 
+  // [2026-12-26] 15회·20P 규칙: 김서연 12/15, 박민지 14/15 (곧 달성 상태)
   function previewSeedData() {
     var m = [
       { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', pin: '457316', stamps: 12, points: 3400, memo: '자연 갈색 베이스. 8레벨 탈색 후 9NB 톤다운. 끝머리 건조 주의 — 홈케어 오일 권장.', created_at: '2026-08-12T11:00:00+09:00', updated_at: '2026-12-23T18:40:00+09:00' },
@@ -838,6 +913,7 @@ window.APP_CONFIG = {
   }
 
   /* 로컬 미리보기 동작 — SQL RPC 함수들과 같은 규칙으로 동작합니다. */
+  // [2026-12-26] 스탬프 15개 = 무료 커트권 발급 · 1개당 +20P 누적
   function localAddStamp(memberId, count, note) {
     var m = memberById(memberId); if (!m) throw new Error('회원을 찾을 수 없습니다.');
     var t = Date.now();
@@ -858,6 +934,7 @@ window.APP_CONFIG = {
     saveLocal();
     return { coupons_issued: rounds };
   }
+  // [2026-12-26] 스탬프 취소 시 1개당 20P 회수 (0P 미만 없음)
   function localRemoveStamp(memberId, count, note) {
     var m = memberById(memberId); if (!m) throw new Error('회원을 찾을 수 없습니다.');
     var c = toInt(count, 1);
@@ -974,12 +1051,15 @@ window.APP_CONFIG = {
   function dbRefresh() {
     var client = dbClient;
     return Promise.all([
-      client.from('members').select('*').order('created_at', { ascending: true }),
+      // [2026-12-26] members 테이블 직접 SELECT 대신 사장님 전용 RPC(복호화된 전체 전화번호 반환)를 씁니다.
+      client.rpc('admin_list_members'),
       client.from('coupons').select('*').order('issued_at', { ascending: false }),
       client.from('history').select('*').order('created_at', { ascending: false }).limit(HISTORY_LIMIT)
     ]).then(function (rs) {
       for (var i = 0; i < rs.length; i++) if (rs[i].error) throw rs[i].error;
-      members = rs[0].data || [];
+      var list = rs[0].data;
+      if (typeof list === 'string') list = JSON.parse(list);
+      members = Array.isArray(list) ? list : [];
       coupons = rs[1].data || [];
       history = rs[2].data || [];
     });
@@ -1514,7 +1594,8 @@ window.APP_CONFIG = {
     setBusy(true);
     var job;
     if (dbMode) {
-      job = dbClient.from('members').update({ name: name, phone: phone, memo: memo }).eq('id', m.id).then(function (r) {
+      // [2026-12-26] members 직접 UPDATE 대신 사장님 전용 RPC 로 저장 (전화번호는 DB 에서 암호화 컬럼으로 재계산)
+      job = dbClient.rpc('admin_update_member', { p_id: m.id, p_name: name, p_phone: phone, p_memo: memo }).then(function (r) {
         if (r.error) throw r.error;
         return r.data;
       });
@@ -1544,7 +1625,8 @@ window.APP_CONFIG = {
     setBusy(true);
     var job;
     if (dbMode) {
-      job = dbClient.from('members').delete().eq('id', id).then(function (r) {
+      // [2026-12-26] members 직접 DELETE 대신 사장님 전용 RPC 로 삭제 (쿠폰·이력은 cascade)
+      job = dbClient.rpc('admin_delete_member', { p_id: id }).then(function (r) {
         if (r.error) throw r.error;
         return r.data;
       });
@@ -1794,7 +1876,8 @@ window.APP_CONFIG = {
   function submitLogin(ev) {
     ev.preventDefault();
     if (!dbClient) return;
-    var rawId = $('#login-email').value.trim();
+    // [2026-12-26] 입력칸에는 010-4494-**** 로 보이지만, 실제 번호는 내부 상태(loginIdValue)에서 가져옵니다.
+    var rawId = loginIdValue();
     var pw = $('#login-password').value;
     setLoginError('');
     if (!rawId) { setLoginError('전화번호 또는 이메일을 입력해 주세요.'); $('#login-email').focus(); return; }
@@ -1809,6 +1892,7 @@ window.APP_CONFIG = {
     dbClient.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
       if (r.error) throw r.error;
       $('#login-password').value = '';
+      clearLoginIdInput();   // [2026-12-26] 로그인 후 아이디 입력값도 비움
       return enterApp();
     }).catch(function (e) {
       setLoginError(mapAuthError(e));
@@ -1825,6 +1909,7 @@ window.APP_CONFIG = {
       showBanner('none');
       setScreen('auth');
       setLoginError('');
+      clearLoginIdInput();
     });
   }
 
@@ -1858,6 +1943,8 @@ window.APP_CONFIG = {
   /* ---------- 시작 ---------- */
   function init() {
     applyConfig();
+    // [2026-12-26] 로그인 입력창: 전화번호는 뒷 4자리 마스킹, 이메일은 그대로
+    initLoginIdInput($('#login-email'));
     $('#loginForm').addEventListener('submit', submitLogin);
     $('#logout-btn').addEventListener('click', logout);
 
