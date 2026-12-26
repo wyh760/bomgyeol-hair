@@ -5,6 +5,8 @@
   변경 이력 (2026-12-26)
     · [2026-12-26] 무료 커트 15회 · 1회 방문 적립 +20P 규칙 (STAMP_MAX = 15, POINT_PER_STAMP = 20)
     · [2026-12-26] 전화번호 뒷자리 마스킹 입력(010-1234-****) · localStorage 평문 전화번호 저장 제거
+    · [2026-12-26] Edge Function 분리(5개 파일 구조) — DB RPC 직접 호출 제거 → 손님용 Edge Function member-api
+      (POST {SUPABASE_URL}/functions/v1/member-api · action: lookup | find-id | reset-pin) 만 호출
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -536,6 +538,9 @@ body.modal-open { overflow: hidden; }
        · SHOP_NAME         : 상호명. 여기만 바꾸면 타이틀·헤더·문구에 모두 반영
        · SUPABASE_URL      : Supabase Dashboard → Project Settings → API → Project URL
        · SUPABASE_ANON_KEY : 같은 화면의 anon/publishable public API Key
+     [2026-12-26] Edge Function 분리 — 앱은 DB 를 직접 호출하지 않고
+       SUPABASE_URL + '/functions/v1/member-api' (손님용 Edge Function) 하나만 호출합니다.
+       SUPABASE_ANON_KEY 는 그 호출의 apikey 헤더(공개 키)로만 쓰입니다.
      두 값이 비어 있으면 로컬 미리보기 모드로 동작합니다.
      실DB 호출 없이 화면만 확인하려면 주소 끝에 ?demo=1 을 붙이세요. (예: index.html?demo=1)
      ========================================================================= -->
@@ -761,7 +766,6 @@ window.APP_CONFIG = {
     { SHOP_NAME: '경옥 헤어샵', SUPABASE_URL: 'https://wxyklsjhyspnafrudyta.supabase.co', SUPABASE_ANON_KEY: 'sb_publishable_mFa9REg7fBQjgWUbaxD7jA_IhejJelU' },
     window.APP_CONFIG || {}
   );
-  var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
   // [2026-12-26] 예전 버전이 localStorage 에 평문 전화번호를 저장하던 키 — 이제 저장하지 않고, 남은 값은 시작할 때 지웁니다.
   var KEY_LAST_PHONE = 'gyeongok_membership/last_phone';
   // [2026-12-26] 무료 커트 15회 · 1회 방문 적립 +20P 규칙
@@ -1018,36 +1022,33 @@ window.APP_CONFIG = {
     };
   }
 
-  /* ---------- Supabase 클라이언트 ---------- */
-  var dbClient = null;
-  var sdkPromise = null;
-
-  function loadSdk() {
-    if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
-    if (sdkPromise) return sdkPromise;
-    sdkPromise = new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = SDK_URL;
-      s.async = true;
-      s.onload = function () {
-        if (window.supabase && window.supabase.createClient) resolve(window.supabase);
-        else { sdkPromise = null; reject(new Error('Supabase 모듈을 초기화하지 못했습니다.')); }
-      };
-      s.onerror = function () { sdkPromise = null; reject(new Error('Supabase 모듈을 불러오지 못했습니다.')); };
-      document.head.appendChild(s);
-    });
-    return sdkPromise;
-  }
-
-  function getClient() {
-    if (dbClient) return Promise.resolve(dbClient);
-    return loadSdk().then(function (sdk) {
-      dbClient = sdk.createClient(
-        String(CFG.SUPABASE_URL).trim(),
-        String(CFG.SUPABASE_ANON_KEY).trim(),
-        { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
-      );
-      return dbClient;
+  /* ---------- [2026-12-26] 손님용 Edge Function (member-api) 호출 ----------
+     · 예전에는 supabase-js SDK 로 DB RPC(lookup_member_by_phone 등)를 직접 불렀지만,
+       이제는 Supabase Edge Function member-api 하나만 호출합니다.
+       (DB 테이블·RPC 는 anon/authenticated 에게 권한이 없고 service_role 전용입니다.)
+     · 요청 : POST {SUPABASE_URL}/functions/v1/member-api   headers: apikey(공개 키), Content-Type
+              body: { action: 'lookup' | 'find-id' | 'reset-pin', ... }
+     · 응답 : 예전 RPC 와 같은 모양의 JSON (조회는 마스킹된 번호만 반환) */
+  function memberApi(action, payload) {
+    var url = String(CFG.SUPABASE_URL || '').trim().replace(/\/+$/, '') + '/functions/v1/member-api';
+    return fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': String(CFG.SUPABASE_ANON_KEY || '').trim()
+      },
+      body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+    }).then(function (resp) {
+      return resp.text().then(function (text) {
+        var data = {};
+        if (text) { try { data = JSON.parse(text); } catch (e) { data = {}; } }
+        if (!resp.ok) {
+          var err = new Error((data && (data.message || data.error)) || ('요청에 실패했어요 (' + resp.status + ')'));
+          err.status = resp.status;
+          throw err;
+        }
+        return data || {};
+      });
     });
   }
 
@@ -1246,12 +1247,8 @@ window.APP_CONFIG = {
 
     var job;
     if (dbConfigured()) {
-      job = getClient().then(function (client) {
-        return client.rpc('lookup_member_by_phone', { p_phone: phone, p_pin: pin });
-      }).then(function (res) {
-        if (res.error) throw res.error;
-        var data = res.data;
-        if (typeof data === 'string') data = JSON.parse(data);
+      // [2026-12-26] DB RPC 직접 호출 대신 손님용 Edge Function(member-api) action=lookup
+      job = memberApi('lookup', { phone: phone, pin: pin }).then(function (data) {
         return data || { found: false };
       });
     } else {
@@ -1281,15 +1278,9 @@ window.APP_CONFIG = {
   var findBusy = false;
   var findTab = 'id';
 
-  function rpcCall(fn, params) {
-    return getClient().then(function (client) {
-      return client.rpc(fn, params);
-    }).then(function (res) {
-      if (res.error) throw res.error;
-      var data = res.data;
-      if (typeof data === 'string') data = JSON.parse(data);
-      return data || {};
-    });
+  // [2026-12-26] 아이디 찾기(find-id) · 비밀번호 재설정(reset-pin)도 Edge Function(member-api)으로 호출합니다.
+  function rpcCall(action, payload) {
+    return memberApi(action, payload);
   }
   function delayResult(value) {
     return new Promise(function (resolve) {
@@ -1357,7 +1348,7 @@ window.APP_CONFIG = {
     var btn = $('#findIdBtn');
     btn.disabled = true; btn.textContent = '찾는 중…';
     var job = dbConfigured()
-      ? rpcCall('find_member_id', { p_name: name })
+      ? rpcCall('find-id', { name: name })
       : delayResult(previewFindId(name));
     job.then(function (res) {
       var phones = res && Array.isArray(res.phones) ? res.phones : [];
@@ -1401,7 +1392,7 @@ window.APP_CONFIG = {
     var btn = $('#resetBtn');
     btn.disabled = true; btn.textContent = '변경 중…';
     var job = dbConfigured()
-      ? rpcCall('reset_member_pin', { p_phone: phone, p_name: name, p_new_pin: pin })
+      ? rpcCall('reset-pin', { phone: phone, name: name, newPin: pin })
       : delayResult(previewResetPin(phone, name, pin));
     job.then(function (res) {
       if (!res || !res.ok) {

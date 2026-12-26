@@ -1,0 +1,11 @@
+# [2026-12-26] 경옥 헤어샵 — Supabase Edge Functions 설정
+#   · member-api : 손님용 (verify_jwt = false — 손님은 로그인 세션이 없고, 함수 자체가 입력 검증·마스킹 응답)
+#   · admin-api  : 사장님용 (verify_jwt = false — 함수 안에서 supabase.auth.getUser() 로 JWT 를 검증하고 401 반환)
+#   · 두 함수의 암호화 키·솔트는 Supabase Secrets(PHONE_ENC_KEY, PHONE_HASH_SALT)에 둡니다.
+project_id = "wxyklsjhyspnafrudyta"
+
+[functions.member-api]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = false

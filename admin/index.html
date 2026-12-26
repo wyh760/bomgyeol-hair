@@ -6,6 +6,8 @@
     · [2026-12-26] 무료 커트 15회 · 1회 방문 적립 +20P 규칙 (STAMP_MAX = 15, POINT_PER_STAMP = 20)
     · [2026-12-26] 로그인 아이디 전화번호 뒷 4자리 마스킹(010-4494-****)
     · [2026-12-26] DB 암호화 연동: 회원 목록·수정·삭제는 admin_list_members / admin_update_member / admin_delete_member RPC 로
+    · [2026-12-26] Edge Function 분리(5개 파일 구조) — DB RPC·테이블 직접 호출 제거 → 사장님용 Edge Function admin-api
+      (POST {SUPABASE_URL}/functions/v1/admin-api · Authorization: Bearer <로그인 JWT> · action: list | create | update | delete | add-stamp | remove-stamp | use-points | use-coupon | delete-coupon | issue-coupon)
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -482,6 +484,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--key); outli
        · SHOP_NAME         : 상호명. 여기만 바꾸면 타이틀·헤더·문구에 모두 반영
        · SUPABASE_URL      : Supabase Dashboard → Project Settings → API → Project URL
        · SUPABASE_ANON_KEY : 같은 화면의 anon/publishable public API Key
+     [2026-12-26] Edge Function 분리 — 사장님 CRM 은 DB 테이블·RPC 를 직접 호출하지 않고
+       SUPABASE_URL + '/functions/v1/admin-api' (사장님용 Edge Function) 하나만 호출합니다.
+       로그인은 supabase-js Auth(signInWithPassword)로 JWT 를 발급받아 Authorization: Bearer 로 붙입니다.
+       SUPABASE_ANON_KEY 는 로그인과 Edge Function 호출의 apikey 헤더(공개 키)로만 쓰입니다.
      두 값이 비어 있으면 로컬 미리보기 모드로 동작합니다.
      실DB 호출 없이 화면만 확인하려면 주소 끝에 ?demo=1 을 붙이세요. (예: index.html?demo=1)
      로그인 계정은 Supabase Dashboard → Authentication → Users 에서 만듭니다.
@@ -1047,21 +1053,56 @@ window.APP_CONFIG = {
     return '<span class="dots' + (extra ? ' ' + extra : '') + '" aria-hidden="true">' + out + '</span>';
   }
 
+  /* ---------- [2026-12-26] 사장님용 Edge Function (admin-api) 호출 ----------
+     · 예전에는 supabase-js 로 DB RPC(admin_*)·테이블(coupons/history)을 직접 불렀지만,
+       이제는 사장님 로그인 JWT 를 붙여 Supabase Edge Function admin-api 하나만 호출합니다.
+       (DB 테이블·RPC 는 anon/authenticated 에게 권한이 없고 service_role 전용입니다.)
+     · 요청 : POST {SUPABASE_URL}/functions/v1/admin-api
+              headers: apikey(공개 키) · Authorization: Bearer <로그인 세션 access_token> · Content-Type
+              body: { action, ... }   (action: list | create | update | delete | add-stamp | remove-stamp |
+                                       use-points | use-coupon | delete-coupon | issue-coupon)
+     · 로그인(signInWithPassword)과 세션 관리는 계속 supabase-js Auth 가 맡습니다. */
+  function adminApi(action, payload) {
+    return dbClient.auth.getSession().then(function (res) {
+      var session = res && res.data && res.data.session;
+      if (!session || !session.access_token) {
+        var err = new Error('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.');
+        err.status = 401;
+        throw err;
+      }
+      var url = String(CFG.SUPABASE_URL || '').trim().replace(/\/+$/, '') + '/functions/v1/admin-api';
+      return fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': String(CFG.SUPABASE_ANON_KEY || '').trim(),
+          'Authorization': 'Bearer ' + session.access_token
+        },
+        body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+      });
+    }).then(function (resp) {
+      return resp.text().then(function (text) {
+        var data = {};
+        if (text) { try { data = JSON.parse(text); } catch (e) { data = {}; } }
+        if (!resp.ok) {
+          var err = new Error((data && (data.message || data.error)) || ('요청에 실패했습니다 (' + resp.status + ')'));
+          err.status = resp.status;
+          err.code = data && data.error;
+          throw err;
+        }
+        return data || {};
+      });
+    });
+  }
+
   /* ---------- 데이터 새로고침 (실DB ↔ 로컬 미리보기) ---------- */
   function dbRefresh() {
-    var client = dbClient;
-    return Promise.all([
-      // [2026-12-26] members 테이블 직접 SELECT 대신 사장님 전용 RPC(복호화된 전체 전화번호 반환)를 씁니다.
-      client.rpc('admin_list_members'),
-      client.from('coupons').select('*').order('issued_at', { ascending: false }),
-      client.from('history').select('*').order('created_at', { ascending: false }).limit(HISTORY_LIMIT)
-    ]).then(function (rs) {
-      for (var i = 0; i < rs.length; i++) if (rs[i].error) throw rs[i].error;
-      var list = rs[0].data;
-      if (typeof list === 'string') list = JSON.parse(list);
-      members = Array.isArray(list) ? list : [];
-      coupons = rs[1].data || [];
-      history = rs[2].data || [];
+    // [2026-12-26] DB 테이블·RPC 직접 호출 대신 사장님용 Edge Function(admin-api) action=list 한 번으로
+    //   회원(복호화된 전체 번호) · 쿠폰 · 이력을 함께 받아옵니다.
+    return adminApi('list').then(function (res) {
+      members = Array.isArray(res.members) ? res.members : [];
+      coupons = Array.isArray(res.coupons) ? res.coupons : [];
+      history = Array.isArray(res.history) ? res.history : [];
     });
   }
 
@@ -1403,10 +1444,8 @@ window.APP_CONFIG = {
     setBusy(true);
     var job;
     if (dbMode) {
-      job = dbClient.rpc('admin_add_stamp', { p_member_id: m.id, p_count: count, p_note: note }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=add-stamp (DB RPC 직접 호출 제거)
+      job = adminApi('add-stamp', { memberId: m.id, count: count, note: note });
     } else {
       job = Promise.resolve().then(function () { return localAddStamp(m.id, count, note); });
     }
@@ -1451,10 +1490,8 @@ window.APP_CONFIG = {
     setBusy(true);
     var job;
     if (dbMode) {
-      job = dbClient.rpc('admin_remove_stamp', { p_member_id: m.id, p_count: 1, p_note: '스탬프 취소' }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=remove-stamp
+      job = adminApi('remove-stamp', { memberId: m.id, count: 1, note: '스탬프 취소' });
     } else {
       job = Promise.resolve().then(function () { return localRemoveStamp(m.id, 1, '스탬프 취소'); });
     }
@@ -1483,10 +1520,8 @@ window.APP_CONFIG = {
     setBusy(true);
     var job;
     if (dbMode) {
-      job = dbClient.rpc('admin_use_points', { p_member_id: m.id, p_amount: amount, p_note: note }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=use-points
+      job = adminApi('use-points', { memberId: m.id, amount: amount, note: note });
     } else {
       job = Promise.resolve().then(function () { return localUsePoints(m.id, amount, note); });
     }
@@ -1516,10 +1551,8 @@ window.APP_CONFIG = {
     setBusy(true);
     var job;
     if (dbMode) {
-      job = dbClient.rpc('admin_use_coupon', { p_coupon_id: couponId }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=use-coupon
+      job = adminApi('use-coupon', { couponId: couponId });
     } else {
       job = Promise.resolve().then(function () { return localUseCoupon(couponId); });
     }
@@ -1532,10 +1565,8 @@ window.APP_CONFIG = {
     setBusy(true);
     var job;
     if (dbMode) {
-      job = dbClient.rpc('admin_issue_coupon', { p_member_id: m.id, p_note: '' }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=issue-coupon
+      job = adminApi('issue-coupon', { memberId: m.id, note: '' });
     } else {
       job = Promise.resolve().then(function () { return localIssueCoupon(m.id, ''); });
     }
@@ -1569,10 +1600,8 @@ window.APP_CONFIG = {
     setBusy(true);
     var job;
     if (dbMode) {
-      job = dbClient.rpc('admin_delete_coupon', { p_coupon_id: couponId, p_note: '쿠폰 취소' }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=delete-coupon
+      job = adminApi('delete-coupon', { couponId: couponId, note: '쿠폰 취소' });
     } else {
       job = Promise.resolve().then(function () { return localDeleteCoupon(couponId, '쿠폰 취소'); });
     }
@@ -1595,10 +1624,8 @@ window.APP_CONFIG = {
     var job;
     if (dbMode) {
       // [2026-12-26] members 직접 UPDATE 대신 사장님 전용 RPC 로 저장 (전화번호는 DB 에서 암호화 컬럼으로 재계산)
-      job = dbClient.rpc('admin_update_member', { p_id: m.id, p_name: name, p_phone: phone, p_memo: memo }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=update (DB 에서 전화번호 암호화 컬럼 재계산)
+      job = adminApi('update', { id: m.id, name: name, phone: phone, memo: memo });
     } else {
       job = Promise.resolve().then(function () { localUpdateMember(m.id, { name: name, phone: phone, memo: memo }); });
     }
@@ -1626,10 +1653,8 @@ window.APP_CONFIG = {
     var job;
     if (dbMode) {
       // [2026-12-26] members 직접 DELETE 대신 사장님 전용 RPC 로 삭제 (쿠폰·이력은 cascade)
-      job = dbClient.rpc('admin_delete_member', { p_id: id }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=delete (쿠폰·이력은 cascade)
+      job = adminApi('delete', { id: id });
     } else {
       job = Promise.resolve().then(function () { localDeleteMember(id); });
     }
@@ -1668,10 +1693,8 @@ window.APP_CONFIG = {
     var job;
     if (dbMode) {
       // 초기 비밀번호는 DB 기본값(휴대폰 번호 뒤 6자리)으로 자동 설정 — p_pin 은 넘기지 않습니다.
-      job = dbClient.rpc('admin_create_member', { p_name: name, p_phone: phone, p_memo: memo }).then(function (r) {
-        if (r.error) throw r.error;
-        return r.data;
-      });
+      // [2026-12-26] Edge Function admin-api action=create (초기 비밀번호는 DB 기본값: 휴대폰 번호 뒤 6자리)
+      job = adminApi('create', { name: name, phone: phone, memo: memo });
     } else {
       job = Promise.resolve().then(function () { return localCreateMember(name, phone, memo); });
     }
