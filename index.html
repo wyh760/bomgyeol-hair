@@ -627,7 +627,7 @@ window.APP_CONFIG = {
             </div>
             <div class="hero-bottom">
               <div class="hero-stat"><span>보유 포인트</span><strong id="heroPoints">0 P</strong></div>
-              <div class="hero-stat"><span>스탬프</span><strong id="heroStamps">0 / 10</strong></div>
+              <div class="hero-stat"><span>스탬프</span><strong id="heroStamps">0 / 15</strong></div>
             </div>
           </div>
           <p class="hero-hint" id="heroHint"></p>
@@ -637,11 +637,11 @@ window.APP_CONFIG = {
           <div class="sec-head">
             <div>
               <h2 id="stampTitle">스탬프 쿠폰</h2>
-              <p class="sec-sub">스탬프는 시술 후 매장에서 적립해 드려요. 10개를 모으면 무료 커트권이 자동 발급돼요.</p>
+              <p class="sec-sub">스탬프는 시술 후 매장에서 적립해 드려요. 15개를 모으면 무료 커트권이 자동 발급돼요.</p>
             </div>
-            <div class="stamp-count" aria-live="polite"><strong id="stampNow">0</strong><span>/ 10</span></div>
+            <div class="stamp-count" aria-live="polite"><strong id="stampNow">0</strong><span>/ 15</span></div>
           </div>
-          <div class="stamp-grid" id="stampGrid" data-testid="stamp-grid" role="img" aria-label="스탬프 0/10"></div>
+          <div class="stamp-grid" id="stampGrid" data-testid="stamp-grid" role="img" aria-label="스탬프 0/15"></div>
           <p class="stamp-left" id="stampLeft"></p>
         </section>
 
@@ -649,7 +649,7 @@ window.APP_CONFIG = {
           <div class="sec-head">
             <div>
               <h2 id="couponTitle">커트 기본권 쿠폰함</h2>
-              <p class="sec-sub">스탬프 10개를 모으면 18,000원 커트 기본권이 자동으로 발급돼요. 사용은 매장 직원에게 보여주세요.</p>
+              <p class="sec-sub">스탬프 15개를 모으면 18,000원 커트 기본권이 자동으로 발급돼요. 사용은 매장 직원에게 보여주세요.</p>
             </div>
             <span class="badge" id="couponBadge">사용 가능 0장</span>
           </div>
@@ -662,7 +662,7 @@ window.APP_CONFIG = {
           <div class="sec-head">
             <div>
               <h2 id="pointTitle">포인트</h2>
-              <p class="sec-sub">스탬프 1개를 적립할 때마다 200P가 자동으로 쌓여요. 1P = 1원.</p>
+              <p class="sec-sub">스탬프 1개를 적립할 때마다 20P가 자동으로 쌓여요. 1P = 1원.</p>
             </div>
           </div>
           <div class="point-balance">
@@ -696,7 +696,7 @@ window.APP_CONFIG = {
   </section>
 
   <footer class="foot">
-    <span><span data-shop-name>경옥 헤어샵</span> 회원 멤버십 · 1P = 1원 · 스탬프 10개 = 커트 기본권(18,000원)</span>
+    <span><span data-shop-name>경옥 헤어샵</span> 회원 멤버십 · 1P = 1원 · 스탬프 15개 = 커트 기본권(18,000원)</span>
     <span class="foot-note">이 화면은 조회 전용입니다. 스탬프 적립·포인트 사용·쿠폰 사용은 매장에서만 처리됩니다.</span>
   </footer>
 </main>
@@ -756,7 +756,8 @@ window.APP_CONFIG = {
   );
   var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
   var KEY_LAST_PHONE = 'gyeongok_membership/last_phone';
-  var STAMP_MAX = 10;
+  var STAMP_MAX = 15;
+  var POINT_PER_STAMP = 20;
   var COUPON_VALUE = 18000;
   var DEFAULT_COUPON_TITLE = '커트 기본권 (18,000원)';
 
@@ -830,8 +831,8 @@ window.APP_CONFIG = {
   /* ---------- 미리보기(로컬) 샘플 데이터 — 실DB 모드에서는 쓰지 않습니다 ---------- */
   function previewSeed() {
     var members = [
-      { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', pin: '457316', stamps: 8, points: 3400, created_at: '2026-08-12T11:00:00+09:00' },
-      { id: '2b3c4d5e-0002-4000-8000-000000000002', name: '박민지', phone: '01091572048', pin: '572048', stamps: 9, points: 4800, created_at: '2026-05-08T14:30:00+09:00' },
+      { id: '1a2b3c4d-0001-4000-8000-000000000001', name: '김서연', phone: '01028457316', pin: '457316', stamps: 12, points: 3400, created_at: '2026-08-12T11:00:00+09:00' },
+      { id: '2b3c4d5e-0002-4000-8000-000000000002', name: '박민지', phone: '01091572048', pin: '572048', stamps: 14, points: 4800, created_at: '2026-05-08T14:30:00+09:00' },
       { id: '3c4d5e6f-0003-4000-8000-000000000003', name: '정수빈', phone: '01033486621', pin: '486621', stamps: 5, points: 2600, created_at: '2026-03-21T12:00:00+09:00' },
       { id: '4d5e6f70-0004-4000-8000-000000000004', name: '이지훈', phone: '01077021935', pin: '021935', stamps: 3, points: 600, created_at: '2026-11-10T10:30:00+09:00' },
       { id: '5e6f7081-0005-4000-8000-000000000005', name: '최현우', phone: '01040268890', pin: '268890', stamps: 2, points: 1200, created_at: '2026-04-02T16:00:00+09:00' }
@@ -847,26 +848,26 @@ window.APP_CONFIG = {
       return { id: 'h-' + mi + '-' + at, member_id: members[mi].id, type: type, stamp_delta: sd, point_delta: pd, note: note, created_at: at };
     }
     var history = [
-      H(0, 'stamp_add', 1, 200, '커트 + 클리닉', '2026-12-23T18:40:00+09:00'),
-      H(2, 'stamp_add', 1, 200, '뿌리 염색', '2026-12-23T15:10:00+09:00'),
-      H(1, 'stamp_add', 1, 200, '애쉬 브라운 컬러', '2026-12-22T19:05:00+09:00'),
-      H(3, 'stamp_add', 1, 200, '커트 + 다운펌', '2026-12-21T14:20:00+09:00'),
-      H(4, 'stamp_add', 1, 200, '학생 커트', '2026-12-20T11:30:00+09:00'),
-      H(0, 'stamp_add', 1, 200, '커트', '2026-12-12T12:15:00+09:00'),
-      H(2, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-12-10T16:40:00+09:00'),
-      H(1, 'stamp_add', 1, 200, '클리닉', '2026-12-08T14:40:00+09:00'),
-      H(3, 'stamp_add', 1, 200, '커트', '2026-12-05T19:30:00+09:00'),
+      H(0, 'stamp_add', 1, 20, '커트 + 클리닉', '2026-12-23T18:40:00+09:00'),
+      H(2, 'stamp_add', 1, 20, '뿌리 염색', '2026-12-23T15:10:00+09:00'),
+      H(1, 'stamp_add', 1, 20, '애쉬 브라운 컬러', '2026-12-22T19:05:00+09:00'),
+      H(3, 'stamp_add', 1, 20, '커트 + 다운펌', '2026-12-21T14:20:00+09:00'),
+      H(4, 'stamp_add', 1, 20, '학생 커트', '2026-12-20T11:30:00+09:00'),
+      H(0, 'stamp_add', 1, 20, '커트', '2026-12-12T12:15:00+09:00'),
+      H(2, 'coupon_issue', 0, 0, '스탬프 15개 달성 자동 발급', '2026-12-10T16:40:00+09:00'),
+      H(1, 'stamp_add', 1, 20, '클리닉', '2026-12-08T14:40:00+09:00'),
+      H(3, 'stamp_add', 1, 20, '커트', '2026-12-05T19:30:00+09:00'),
       H(1, 'coupon_use', 0, 0, DEFAULT_COUPON_TITLE + ' 사용', '2026-12-03T15:00:00+09:00'),
-      H(4, 'stamp_add', 1, 200, '앞머리 정리', '2026-12-01T16:00:00+09:00'),
+      H(4, 'stamp_add', 1, 20, '앞머리 정리', '2026-12-01T16:00:00+09:00'),
       H(2, 'coupon_use', 0, 0, DEFAULT_COUPON_TITLE + ' 사용', '2026-11-26T18:05:00+09:00'),
-      H(1, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-11-22T16:10:00+09:00'),
-      H(0, 'stamp_add', 1, 200, '뿌리 염색', '2026-11-20T13:50:00+09:00'),
-      H(3, 'stamp_add', 1, 200, '커트 + 스타일링', '2026-11-19T17:10:00+09:00'),
+      H(1, 'coupon_issue', 0, 0, '스탬프 15개 달성 자동 발급', '2026-11-22T16:10:00+09:00'),
+      H(0, 'stamp_add', 1, 20, '뿌리 염색', '2026-11-20T13:50:00+09:00'),
+      H(3, 'stamp_add', 1, 20, '커트 + 스타일링', '2026-11-19T17:10:00+09:00'),
       H(3, 'member_create', 0, 0, '신규 회원 등록', '2026-11-10T10:30:00+09:00'),
-      H(0, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-10-18T15:20:00+09:00'),
+      H(0, 'coupon_issue', 0, 0, '스탬프 15개 달성 자동 발급', '2026-10-18T15:20:00+09:00'),
       H(4, 'coupon_use', 0, 0, DEFAULT_COUPON_TITLE + ' 사용', '2026-10-02T17:20:00+09:00'),
-      H(1, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-09-30T13:20:00+09:00'),
-      H(4, 'coupon_issue', 0, 0, '스탬프 10개 달성 자동 발급', '2026-09-15T14:00:00+09:00'),
+      H(1, 'coupon_issue', 0, 0, '스탬프 15개 달성 자동 발급', '2026-09-30T13:20:00+09:00'),
+      H(4, 'coupon_issue', 0, 0, '스탬프 15개 달성 자동 발급', '2026-09-15T14:00:00+09:00'),
       H(0, 'member_create', 0, 0, '신규 회원 등록', '2026-08-12T11:00:00+09:00'),
       H(1, 'member_create', 0, 0, '신규 회원 등록', '2026-05-08T14:30:00+09:00'),
       H(4, 'member_create', 0, 0, '신규 회원 등록', '2026-04-02T16:00:00+09:00'),
@@ -1019,7 +1020,7 @@ window.APP_CONFIG = {
       }
     }
     grid.innerHTML = html;
-    grid.setAttribute('aria-label', '스탬프 ' + stamps + '개 / 10칸');
+    grid.setAttribute('aria-label', '스탬프 ' + stamps + '개 / ' + STAMP_MAX + '칸');
   }
 
   function couponRowHtml(c) {
@@ -1118,16 +1119,16 @@ window.APP_CONFIG = {
     $('#heroName').textContent = m.name || '';
     $('#heroNo').textContent = m.member_code || makeCode(m.id);
     $('#heroPoints').textContent = fmtNum(points) + ' P';
-    $('#heroStamps').textContent = stamps + ' / 10';
+    $('#heroStamps').textContent = stamps + ' / ' + STAMP_MAX;
 
     var left = STAMP_MAX - stamps;
     $('#heroHint').textContent = stamps === 0
-      ? '스탬프 10개를 모으면 커트 기본권(18,000원)이 무료로 발급돼요.'
+      ? '스탬프 ' + STAMP_MAX + '개를 모으면 커트 기본권(18,000원)이 무료로 발급돼요.'
       : '쿠폰 ' + left + '개 더 모으면 커트 기본권(18,000원)이 무료로 발급돼요.';
 
     $('#stampNow').textContent = String(stamps);
     renderStampGrid(stamps);
-    if (left === STAMP_MAX) $('#stampLeft').textContent = '빈 칸 10개를 채우면 커트 기본권(18,000원)이 무료로 발급돼요';
+    if (left === STAMP_MAX) $('#stampLeft').textContent = '빈 칸 ' + STAMP_MAX + '개를 채우면 커트 기본권(18,000원)이 무료로 발급돼요';
     else if (left === 1) $('#stampLeft').textContent = '딱 1개만 더 모으면 커트 기본권이 발급돼요';
     else $('#stampLeft').textContent = '다음 무료 커트까지 ' + left + '개 남았어요';
 
@@ -1137,7 +1138,7 @@ window.APP_CONFIG = {
     badge.classList.toggle('empty', avail === 0);
     var couponList = $('#couponList');
     if (!coupons.length) {
-      couponList.innerHTML = '<div class="empty">아직 발급된 커트 기본권이 없어요.<br>스탬프 10개를 모으면 여기에 자동으로 담겨요.</div>';
+      couponList.innerHTML = '<div class="empty">아직 발급된 커트 기본권이 없어요.<br>스탬프 ' + STAMP_MAX + '개를 모으면 여기에 자동으로 담겨요.</div>';
     } else {
       couponList.innerHTML = coupons.map(couponRowHtml).join('');
     }
